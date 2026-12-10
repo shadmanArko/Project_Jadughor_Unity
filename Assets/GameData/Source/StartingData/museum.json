@@ -1,0 +1,15 @@
+{
+	"Id": "museum0",
+	"Name": "my Museum",
+	"Money": 1000.00,
+	"MuseumTicketCounter":
+	{
+		"Id": "abc123",
+		"TicketPrice": 12.5,
+		"MuseumRating": 4.3,
+		"NumberOfPeopleInQueue": 0,
+		"MuseumOpeningHour": 9,
+		"MuseumClosingHour": 18
+	},
+	"MuseumZones":[]
+}

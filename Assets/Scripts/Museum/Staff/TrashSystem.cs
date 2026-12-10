@@ -71,6 +71,8 @@ namespace ProjectMuseum.Staff
         private void Start()
         {
             _grid = FindFirstObjectByType<Grid>();
+            if ((trashSprites == null || trashSprites.Length == 0) && MuseumRuntimeConfig.Instance != null)
+                trashSprites = MuseumRuntimeConfig.Instance.trashSprites;
             _guests = FindFirstObjectByType<GuestController>();
             _layerId = SortingLayer.NameToID(sortingLayer);
             if (!SortingLayer.IsValid(_layerId))

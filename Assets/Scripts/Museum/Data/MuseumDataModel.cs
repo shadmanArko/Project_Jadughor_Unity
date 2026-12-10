@@ -36,6 +36,9 @@ namespace ProjectMuseum.Data
         private readonly Dictionary<string, PlacedObjectData> _objectLookup = new();
 
         private MuseumData Data => _asset.Data;
+
+        /// <summary>Museum name, money, ticket price and opening hours (read; change money via AddMoney).</summary>
+        public MuseumInfo Info => Data.Info;
         public IReadOnlyList<PlacedObjectData> PlacedObjects => Data.PlacedObjects;
         public IReadOnlyList<MuseumTileData> Tiles => Data.Tiles;
         public IReadOnlyList<WallData> Walls => Data.Walls;
@@ -46,7 +49,8 @@ namespace ProjectMuseum.Data
         /// </summary>
         public MuseumTimeData Clock => Data.Clock ??= new MuseumTimeData();
 
-        public static string SavePath => Path.Combine(Application.persistentDataPath, "museumData.json");
+        /// <summary>The single game save (see <see cref="ProjectMuseum.Save.GameSaveService"/>).</summary>
+        public static string SavePath => ProjectMuseum.Save.GameSaveService.SavePath;
 
         public MuseumDataModel(MuseumDataAsset asset)
         {
@@ -68,7 +72,8 @@ namespace ProjectMuseum.Data
             if (_initialized) return;
             _initialized = true;
 
-            if (!TryLoadFromDisk())
+            bool isNewGame = !TryLoadFromDisk();
+            if (isNewGame)
                 InitializeNewGame();
 
             RebuildLookups();
@@ -79,6 +84,10 @@ namespace ProjectMuseum.Data
 
             Debug.Log($"[MuseumDataModel] Ready — {Data.Tiles.Count} tiles, " +
                       $"{Data.PlacedObjects.Count} objects, ${_money.Value} funds.");
+
+            // Godot wrote the starting save the moment a new game began, so Continue works
+            // even if the player quits before the first Sleep & Save.
+            if (isNewGame) Save();
         }
 
         public void Dispose()
@@ -92,28 +101,84 @@ namespace ProjectMuseum.Data
 
         // ── New game / persistence ──────────────────────────────────────
 
-        /// <summary>Reset to a fresh museum: chunk (0,0) seeded with default tiles.</summary>
+        /// <summary>
+        /// Reset to a fresh museum: chunk (0,0) seeded with default tiles, then the Godot
+        /// new-game starting data applied (money, ticket counter, clock, the starting exhibit
+        /// and the artifacts in storage) — see <see cref="NewGameStartingData"/>.
+        /// </summary>
         public void InitializeNewGame()
         {
             _asset.ResetToNewGame();
             SeedChunkTiles(Vector2Int.zero);
             Data.DevelopedChunks.Add(Vector2Int.zero);
             RebuildLookups();
+            ApplyStartingData(NewGameStartingData.Load(_asset.NewGameStartingData));
             SyncReactive();
-            Debug.Log("[MuseumDataModel] New game initialized (chunk 0,0 seeded).");
+            Debug.Log($"[MuseumDataModel] New game initialized — {Data.PlacedObjects.Count} starting object(s), " +
+                      $"{Data.Artifacts.Count} artifact(s) in storage.");
         }
 
+        private void ApplyStartingData(NewGameStartingData start)
+        {
+            if (start == null) return;
+
+            Data.Info.Name = string.IsNullOrEmpty(start.MuseumName) ? Data.Info.Name : start.MuseumName;
+            Data.Info.Money = start.Money;
+            Data.Info.TicketPrice = start.TicketPrice;
+            Data.Info.OpeningHour = start.OpeningHour;
+            Data.Info.ClosingHour = start.ClosingHour;
+            if (start.Clock != null) Data.Clock = start.Clock;
+
+            foreach (NewGameStartingData.StartingObject o in start.Objects)
+            {
+                // Same bookkeeping as PlaceObject, minus cost and the OnObjectPlaced event:
+                // nothing is listening yet, and the placement system spawns everything in
+                // PlacedObjects on Start anyway.
+                Vector2Int anchor = new Vector2Int(o.X, o.Y);
+                if (!CanPlace(anchor, o.WidthInTiles, o.LengthInTiles))
+                {
+                    Debug.LogWarning($"[MuseumDataModel] Starting {o.VariationName} at {anchor} doesn't fit — skipped.");
+                    continue;
+                }
+
+                var placed = new PlacedObjectData
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    Type = o.Type,
+                    VariationName = o.VariationName,
+                    X = o.X,
+                    Y = o.Y,
+                    WidthInTiles = o.WidthInTiles,
+                    LengthInTiles = o.LengthInTiles,
+                    RotationFrame = o.RotationFrame,
+                    OccupiedTiles = FootprintCells(anchor, o.WidthInTiles, o.LengthInTiles)
+                };
+                Data.PlacedObjects.Add(placed);
+                _objectLookup[placed.Id] = placed;
+                foreach (Vector2Int cell in placed.OccupiedTiles)
+                    if (_tileLookup.TryGetValue(cell, out MuseumTileData tile))
+                    {
+                        tile.OccupantId = placed.Id;
+                        tile.Walkable = false;
+                    }
+                if (o.Type == BuilderCardType.Exhibit) Data.Exhibits.Add(new ExhibitData { Id = placed.Id });
+            }
+
+            foreach (NewGameStartingData.StartingArtifact a in start.Artifacts)
+                Data.Artifacts.Add(new OwnedArtifactData
+                {
+                    InstanceId = Guid.NewGuid().ToString(),
+                    RawArtifactId = a.RawArtifactId,
+                    Condition = a.Condition,
+                    Rarity = a.Rarity
+                });
+        }
+
+        /// <summary>Write the museum (and the live player profile) to the game save.</summary>
         public void Save()
         {
-            try
-            {
-                File.WriteAllText(SavePath, JsonUtility.ToJson(Data, true));
-                Debug.Log($"[MuseumDataModel] Saved → {SavePath}");
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"[MuseumDataModel] Save failed: {e.Message}");
-            }
+            ProjectMuseum.Save.GameSaveService.SaveMuseum(Data);
+            Debug.Log($"[MuseumDataModel] Saved → {SavePath}");
         }
 
         /// <summary>
@@ -141,22 +206,14 @@ namespace ProjectMuseum.Data
             BuilderActions.OnMuseumDataReloaded?.Invoke();
         }
 
-        public void DeleteSaveFile()
-        {
-            if (File.Exists(SavePath))
-            {
-                File.Delete(SavePath);
-                Debug.Log($"[MuseumDataModel] Deleted save file {SavePath}");
-            }
-            else Debug.Log("[MuseumDataModel] No save file to delete.");
-        }
+        /// <summary>Debug helper: deletes the whole game save (museum and player profile).</summary>
+        public void DeleteSaveFile() => ProjectMuseum.Save.GameSaveService.DeleteSave();
 
         private bool TryLoadFromDisk()
         {
             try
             {
-                if (!File.Exists(SavePath)) return false;
-                MuseumData loaded = JsonUtility.FromJson<MuseumData>(File.ReadAllText(SavePath));
+                MuseumData loaded = ProjectMuseum.Save.GameSaveService.Load(fromDisk: true)?.Museum;
                 if (loaded == null || loaded.DevelopedChunks == null || loaded.DevelopedChunks.Count == 0)
                     return false;
                 _asset.Data = loaded;
@@ -474,6 +531,19 @@ namespace ProjectMuseum.Data
                 if (t.X == cell.x && t.Y == cell.y) { trash = t; return true; }
             return false;
         }
+
+        // ── Hired staff ─────────────────────────────────────────────────
+
+        public IReadOnlyList<HiredStaffData> HiredStaff => Data.Staff ??= new List<HiredStaffData>();
+
+        public HiredStaffData AddHiredStaff(int role, Vector2Int home)
+        {
+            var record = new HiredStaffData { Id = Guid.NewGuid().ToString(), Role = role, HomeX = home.x, HomeY = home.y };
+            (Data.Staff ??= new List<HiredStaffData>()).Add(record);
+            return record;
+        }
+
+        public void RemoveHiredStaff(string id) => Data.Staff?.RemoveAll(s => s.Id == id);
 
         // ── Money ───────────────────────────────────────────────────────
 

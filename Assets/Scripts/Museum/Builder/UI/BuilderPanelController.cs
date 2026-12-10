@@ -94,7 +94,9 @@ namespace ProjectMuseum.Builder
 
             List<BuilderCardData> cards = type == BuilderCardType.Flooring
                 ? BuildFlooringCards()
-                : (database != null ? database.GetCards(type) : new List<BuilderCardData>());
+                : type == BuilderCardType.Staff
+                    ? BuildStaffCards()
+                    : (database != null ? database.GetCards(type) : new List<BuilderCardData>());
 
             foreach (BuilderCardData card in cards)
             {
@@ -102,6 +104,18 @@ namespace ProjectMuseum.Builder
                 instance.Setup(card, placeholderIcon);
             }
             // Empty list → an empty panel; not an error.
+        }
+
+        /// <summary>Staff cards come from the StaffManager's hireable roles (Staff ▸ Hiring).</summary>
+        private List<BuilderCardData> BuildStaffCards()
+        {
+            var manager = FindFirstObjectByType<ProjectMuseum.Staff.StaffManager>();
+            if (manager == null)
+            {
+                Debug.LogWarning("[BuilderPanelController] No StaffManager in the scene — no hiring cards.");
+                return new List<BuilderCardData>();
+            }
+            return manager.GetHiringCards();
         }
 
         /// <summary>Flooring cards come from the live tileset, not the JSON database.</summary>

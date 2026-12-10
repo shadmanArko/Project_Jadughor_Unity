@@ -91,7 +91,7 @@ namespace ProjectMuseum.Builder
 
             new BottomBarCategory("Staff",
                 BottomBarSubItem.Todo("Staff Overview"),
-                BottomBarSubItem.Todo("Hiring"),
+                BottomBarSubItem.Opens("Hiring", BuilderCardType.Staff),
                 BottomBarSubItem.Todo("Staff Facilities"),
                 BottomBarSubItem.Todo("Staff Zoning")),
 

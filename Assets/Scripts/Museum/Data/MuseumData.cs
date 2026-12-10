@@ -52,6 +52,21 @@ namespace ProjectMuseum.Data
         /// tile. Swept up by janitors — see <c>ProjectMuseum.Staff.JanitorAgent</c>.
         /// </summary>
         public List<TrashData> Trash = new List<TrashData>();
+
+        /// <summary>Staff hired through Staff ▸ Hiring (hand-placed scene staff aren't listed).</summary>
+        public List<HiredStaffData> Staff = new List<HiredStaffData>();
+    }
+
+    /// <summary>One hired staff member: role and designated home tile.</summary>
+    [Serializable]
+    public class HiredStaffData
+    {
+        public string Id;      // GUID
+        /// <summary><c>ProjectMuseum.Staff.StaffRole</c> as an int (0 = Janitor).</summary>
+        public int Role;
+        public int HomeX;
+        public int HomeY;
+        public Vector2Int HomeCell => new Vector2Int(HomeX, HomeY);
     }
 
     /// <summary>One piece of litter on a museum floor tile.</summary>
@@ -90,6 +105,10 @@ namespace ProjectMuseum.Data
     {
         public string InstanceId;
         public string RawArtifactId;
+        /// <summary>Godot artifact condition ("Decrepit", "Good"…). Empty = unknown.</summary>
+        public string Condition = "";
+        /// <summary>Godot artifact rarity ("Common", "Rare"…). Empty = unknown.</summary>
+        public string Rarity = "";
     }
 
     /// <summary>
@@ -110,6 +129,10 @@ namespace ProjectMuseum.Data
     {
         public string Name = "My Museum";
         public float Money = 1000f;
+        /// <summary>Ticket counter (Godot museum.json → MuseumTicketCounter).</summary>
+        public float TicketPrice = 12.5f;
+        public int OpeningHour = 9;
+        public int ClosingHour = 18;
     }
 
     /// <summary>One grid cell of the museum floor.</summary>

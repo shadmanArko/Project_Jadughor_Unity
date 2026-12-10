@@ -3,8 +3,17 @@ guid: a1fac4690cbefa74496f321a379039f3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5468639863419893630
+      213: -8757188549393966106
     second: dark exhibit 1x1 _0
+  - first:
+      213: 3665846790712259408
+    second: dark exhibit 1x1 _1
+  - first:
+      213: 8610276924559729795
+    second: dark exhibit 1x1 _2
+  - first:
+      213: 1247509869772550007
+    second: dark exhibit 1x1 _3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -105,18 +114,84 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 128
+        width: 32
         height: 24
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2880150b40d7b14b0800000000000000
-      internalID: -5468639863419893630
+      spriteID: 8e77dd53c2c1b152923587fd66c6f284
+      internalID: -8757188549393966106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dark exhibit 1x1 _1
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 32
+        height: 24
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b12ff6e5b46a253b6cc82c45d6225bab
+      internalID: 3665846790712259408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dark exhibit 1x1 _2
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 32
+        height: 24
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26124edf7a21f139f829a80012ac1a7e
+      internalID: 8610276924559729795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dark exhibit 1x1 _3
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 32
+        height: 24
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4fc2b954c471fa985a75ac69266cefa
+      internalID: 1247509869772550007
       vertices: []
       indices: 
       edges: []
@@ -125,7 +200,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 2b8ae6e039c392742bea14cae1e8ae4a
     internalID: 0
     vertices: []
     indices: 
@@ -133,9 +208,14 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":1.0},"gridSpriteSize":{"x":32.0,"y":24.0},"gridSpriteOffset":{"x":2.0,"y":2.0},"gridSpritePadding":{"x":4.0,"y":2.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      dark exhibit 1x1 _0: -5468639863419893630
+      dark exhibit 1x1 _0: -8757188549393966106
+      dark exhibit 1x1 _1: 3665846790712259408
+      dark exhibit 1x1 _2: 8610276924559729795
+      dark exhibit 1x1 _3: 1247509869772550007
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

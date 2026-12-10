@@ -1,5 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using ProjectMuseum.Builder;
+using ProjectMuseum.Characters;
 using ProjectMuseum.Data;
 using ProjectMuseum.Narrative;
 using UnityEngine;
@@ -10,15 +13,14 @@ namespace ProjectMuseum.Staff
     /// <summary>
     /// Recruiting, firing and paying museum staff.
     ///
-    /// - <see cref="Hire"/>: pays the hire cost, clones the role's template at the entrance tile
-    ///   (the inside door cell) and the new hire walks to its home tile.
-    /// - <see cref="Fire"/>: the staff member drops their task, walks out through the entrance,
-    ///   and is removed.
+    /// - <b>Staff ▸ Hiring</b> in the bottom bar lists <see cref="GetHiringCards"/> (one card per
+    ///   role: name, hire cost, character sprite as the icon). Clicking a card hires one: the cost is
+    ///   paid, the new hire walks in from the entrance tile and settles on a free home tile near it.
+    /// - <see cref="Fire"/>: drops their task, walks out through the entrance, is removed.
+    /// - Hired staff are saved (<see cref="MuseumData.Staff"/>) and restored on Continue.
     /// - Wages: every new game day, each staff member's daily wage is deducted.
-    /// - Staff placed in the scene by hand count as already hired (no fee) and register themselves.
-    ///
-    /// Optional — a hand-placed janitor works without one. Keep it under the SceneContext so new
-    /// hires get MuseumDataModel injected. No UI yet: use the context menu or call from code.
+    /// - Staff placed in the scene by hand count as already hired (no fee, not saved) and register
+    ///   themselves; they're also the default template to clone when a role has none assigned.
     /// </summary>
     [AddComponentMenu("Project Museum/Staff/Staff Manager")]
     public class StaffManager : MonoBehaviour
@@ -27,10 +29,13 @@ namespace ProjectMuseum.Staff
         public class RoleConfig
         {
             public StaffRole role = StaffRole.Janitor;
+            public string displayName = "Janitor";
             [Tooltip("Prefab (or scene object) to clone. Empty = clone the first staff member of " +
                      "this role already in the scene.")]
             public GameObject template;
-            [Min(0f)] public float hireCost = 150f;
+            [Tooltip("Card icon. Empty = the template's character sprite (idle, facing front).")]
+            public Sprite icon;
+            [Min(0f)] public float hireCost = 100f;
             [Min(0f)] public float dailyWage = 40f;
         }
 
@@ -38,6 +43,8 @@ namespace ProjectMuseum.Staff
         [Tooltip("Museum floor tile new hires appear on and fired staff leave by. " +
                  "Match GuestController's Door Inside Cell.")]
         [SerializeField] private Vector2Int entranceCell = new Vector2Int(5, 0);
+        [Tooltip("Sheet frame used for the auto icon (janitor sheet: 16 = idle, facing front).")]
+        [SerializeField, Min(0)] private int iconFrame = 16;
         [SerializeField] private bool payDailyWages = true;
         [SerializeField] private Transform staffParent;
 
@@ -45,6 +52,8 @@ namespace ProjectMuseum.Staff
         [InjectOptional] private DiContainer _container;
 
         private readonly List<StaffAgent> _staff = new List<StaffAgent>();
+        private readonly Dictionary<StaffAgent, string> _recordIds = new Dictionary<StaffAgent, string>();
+        private readonly Dictionary<StaffRole, Sprite> _autoIcons = new Dictionary<StaffRole, Sprite>();
         private int _lastDayKey = -1;
 
         public IReadOnlyList<StaffAgent> Staff => _staff;
@@ -52,8 +61,25 @@ namespace ProjectMuseum.Staff
         public event Action<StaffAgent> Hired;
         public event Action<StaffAgent> Fired;
 
-        private void OnEnable() => MuseumActions.OnTimeUpdated += OnClockTick;
-        private void OnDisable() => MuseumActions.OnTimeUpdated -= OnClockTick;
+        private void OnEnable()
+        {
+            MuseumActions.OnTimeUpdated += OnClockTick;
+            BuilderActions.OnClickBuilderCard += OnClickBuilderCard;
+        }
+
+        private void OnDisable()
+        {
+            MuseumActions.OnTimeUpdated -= OnClockTick;
+            BuilderActions.OnClickBuilderCard -= OnClickBuilderCard;
+        }
+
+        private IEnumerator Start()
+        {
+            _model?.EnsureInitialized();
+            // Hand-placed staff register in their own Start; wait a frame so they can act as templates.
+            yield return null;
+            RestoreHiredStaff();
+        }
 
         // ── Roster ─────────────────────────────────────────────────────────
 
@@ -63,7 +89,11 @@ namespace ProjectMuseum.Staff
             if (agent != null && !_staff.Contains(agent)) _staff.Add(agent);
         }
 
-        public void Unregister(StaffAgent agent) => _staff.Remove(agent);
+        public void Unregister(StaffAgent agent)
+        {
+            _staff.Remove(agent);
+            _recordIds.Remove(agent);
+        }
 
         public RoleConfig GetConfig(StaffRole role) => roles.Find(r => r.role == role);
 
@@ -72,6 +102,33 @@ namespace ProjectMuseum.Staff
             var n = 0;
             foreach (var s in _staff) if (s != null && s.Role == role) n++;
             return n;
+        }
+
+        // ── Hiring cards (Staff ▸ Hiring) ──────────────────────────────────
+
+        public List<BuilderCardData> GetHiringCards()
+        {
+            var cards = new List<BuilderCardData>();
+            foreach (var r in roles)
+                cards.Add(new BuilderCardData(BuilderCardType.Staff, r.displayName, $"${r.hireCost:0.##}", IconFor(r)));
+            return cards;
+        }
+
+        private void OnClickBuilderCard(BuilderCardType type, string cardName)
+        {
+            if (type != BuilderCardType.Staff) return;
+            var config = roles.Find(r => r.displayName == cardName);
+            if (config == null) return;
+
+            if (!TryChooseHomeCell(out var home))
+            {
+                MuseumActions.OnNeedOfWarning?.Invoke("No free floor tile for a new staff member.");
+                return;
+            }
+
+            var agent = Hire(config.role, home);
+            if (agent != null)
+                MuseumActions.OnNeedOfWarning?.Invoke($"Hired a {config.displayName} for ${config.hireCost:0.##}.");
         }
 
         // ── Hire / fire ────────────────────────────────────────────────────
@@ -89,35 +146,17 @@ namespace ProjectMuseum.Staff
                 return null;
             }
 
-            var template = config.template != null ? config.template : FindSceneTemplate(role);
-            if (template == null)
-            {
-                Debug.LogWarning($"[StaffManager] No template for {role} — assign one, or place one in the scene.", this);
-                return null;
-            }
-
             if (_model != null && !_model.CanAfford(config.hireCost))
             {
-                Debug.Log($"[StaffManager] Can't afford a {role} (${config.hireCost}, funds ${_model.Money.Value}).", this);
+                MuseumActions.OnNeedOfWarning?.Invoke($"Not enough money to hire a {config.displayName} (${config.hireCost:0.##}).");
                 return null;
             }
 
-            var parent = staffParent != null ? staffParent : transform;
-            var go = _container != null ? _container.InstantiatePrefab(template, parent) : Instantiate(template, parent);
-            go.name = $"{role} (hired)";
-            go.SetActive(true);
-
-            var agent = go.GetComponent<StaffAgent>();
-            if (agent == null)
-            {
-                Debug.LogError($"[StaffManager] Template '{template.name}' has no StaffAgent.", this);
-                Destroy(go);
-                return null;
-            }
+            var agent = Spawn(config, entranceCell, homeCell);
+            if (agent == null) return null;
 
             _model?.AddMoney(-config.hireCost);
-            agent.BeginHired(entranceCell, homeCell, this);
-            _staff.Add(agent);
+            if (_model != null) _recordIds[agent] = _model.AddHiredStaff((int)role, homeCell).Id;
             Hired?.Invoke(agent);
             StaffActions.OnStaffHired?.Invoke(agent);
             Debug.Log($"[StaffManager] Hired {role} for ${config.hireCost}; home {homeCell}.", this);
@@ -128,16 +167,111 @@ namespace ProjectMuseum.Staff
         public void Fire(StaffAgent agent)
         {
             if (agent == null || !_staff.Remove(agent)) return;
+            if (_recordIds.TryGetValue(agent, out var id)) _model?.RemoveHiredStaff(id);
+            _recordIds.Remove(agent);
             Fired?.Invoke(agent);
             StaffActions.OnStaffFired?.Invoke(agent);
             agent.Dismiss(entranceCell, () => Destroy(agent.gameObject));
         }
 
+        private StaffAgent Spawn(RoleConfig config, Vector2Int startCell, Vector2Int homeCell)
+        {
+            var template = config.template != null ? config.template : FindSceneTemplate(config.role);
+            if (template == null)
+            {
+                Debug.LogWarning($"[StaffManager] No template for {config.role} — assign one, or place one in the scene.", this);
+                return null;
+            }
+
+            var parent = staffParent != null ? staffParent : transform;
+            var go = _container != null ? _container.InstantiatePrefab(template, parent) : Instantiate(template, parent);
+            go.name = $"{config.displayName} (hired)";
+            go.SetActive(true);
+
+            var agent = go.GetComponent<StaffAgent>();
+            if (agent == null)
+            {
+                Debug.LogError($"[StaffManager] Template '{template.name}' has no StaffAgent.", this);
+                Destroy(go);
+                return null;
+            }
+
+            agent.BeginHired(startCell, homeCell, this);
+            _staff.Add(agent);
+            return agent;
+        }
+
+        private void RestoreHiredStaff()
+        {
+            if (_model == null) return;
+            foreach (var record in _model.HiredStaff)
+            {
+                var config = GetConfig((StaffRole)record.Role);
+                if (config == null) continue;
+                var agent = Spawn(config, record.HomeCell, record.HomeCell); // already working here: start at home
+                if (agent != null) _recordIds[agent] = record.Id;
+            }
+        }
+
         private GameObject FindSceneTemplate(StaffRole role)
         {
             foreach (var s in _staff)
+                if (s != null && s.Role == role && !_recordIds.ContainsKey(s)) return s.gameObject;
+            foreach (var s in _staff)
                 if (s != null && s.Role == role) return s.gameObject;
             return null;
+        }
+
+        /// <summary>
+        /// A free walkable tile near the entrance (2+ tiles in), not next to another staff home,
+        /// so hires spread out instead of stacking on one tile.
+        /// </summary>
+        private bool TryChooseHomeCell(out Vector2Int home)
+        {
+            home = default;
+            if (_model == null) return false;
+
+            var best = int.MaxValue;
+            var found = false;
+            foreach (var tile in _model.Tiles)
+            {
+                if (!tile.Walkable) continue;
+                var d = Mathf.Abs(tile.X - entranceCell.x) + Mathf.Abs(tile.Y - entranceCell.y);
+                if (d < 2 || d >= best || IsNearAnotherHome(tile.Cell)) continue;
+                best = d;
+                home = tile.Cell;
+                found = true;
+            }
+            return found;
+        }
+
+        private bool IsNearAnotherHome(Vector2Int cell)
+        {
+            foreach (var s in _staff)
+                if (s != null && Mathf.Abs(s.HomeCell.x - cell.x) + Mathf.Abs(s.HomeCell.y - cell.y) <= 1) return true;
+            return false;
+        }
+
+        // ── Icons ──────────────────────────────────────────────────────────
+
+        private Sprite IconFor(RoleConfig config)
+        {
+            if (config.icon != null) return config.icon;
+            if (_autoIcons.TryGetValue(config.role, out var cached) && cached != null) return cached;
+
+            var template = config.template != null ? config.template : FindSceneTemplate(config.role);
+            var sheet = template != null ? template.GetComponentInChildren<SheetSpriteRenderer>(true) : null;
+            if (sheet == null || sheet.Sheet == null || sheet.Columns <= 0 || sheet.Rows <= 0) return null;
+
+            // Cut one cell out of the character's existing sheet (row 0 = top, like the frame index).
+            var tex = sheet.Sheet;
+            int cw = tex.width / sheet.Columns, ch = tex.height / sheet.Rows;
+            int frame = Mathf.Clamp(iconFrame, 0, sheet.Columns * sheet.Rows - 1);
+            int col = frame % sheet.Columns, row = frame / sheet.Columns;
+            var icon = Sprite.Create(tex, new Rect(col * cw, tex.height - (row + 1) * ch, cw, ch), new Vector2(0.5f, 0f), 32f);
+            icon.name = config.displayName + " Icon";
+            _autoIcons[config.role] = icon;
+            return icon;
         }
 
         // ── Wages ──────────────────────────────────────────────────────────
@@ -165,17 +299,10 @@ namespace ProjectMuseum.Staff
 
         // ── Debug ──────────────────────────────────────────────────────────
 
-        [ContextMenu("Hire Janitor (random home tile)")]
+        [ContextMenu("Hire Janitor")]
         private void DebugHireJanitor()
         {
-            if (_model == null || _model.Tiles.Count == 0) return;
-            for (var i = 0; i < 30; i++)
-            {
-                var tile = _model.Tiles[UnityEngine.Random.Range(0, _model.Tiles.Count)];
-                if (!tile.Walkable) continue;
-                Hire(StaffRole.Janitor, tile.Cell);
-                return;
-            }
+            if (TryChooseHomeCell(out var home)) Hire(StaffRole.Janitor, home);
         }
 
         [ContextMenu("Fire Last Staff Member")]

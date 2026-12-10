@@ -16,5 +16,55 @@
     "PlacementCost": 75.0,
     "WidthInTiles": 1,
     "LengthInTiles": 1
+  },
+  {
+    "VariationName": "PlantMiniTree1",
+    "IconFile": "plant mini tree1",
+    "NumberOfTilesNeeded": 1,
+    "BeautyRating": 4,
+    "NumberOfFrames": 4,
+    "PlacementCost": 60.0,
+    "WidthInTiles": 1,
+    "LengthInTiles": 1
+  },
+  {
+    "VariationName": "PlantMiniTree2",
+    "IconFile": "plant mini tree2",
+    "NumberOfTilesNeeded": 1,
+    "BeautyRating": 5,
+    "NumberOfFrames": 4,
+    "PlacementCost": 80.0,
+    "WidthInTiles": 1,
+    "LengthInTiles": 1
+  },
+  {
+    "VariationName": "WoodenBench",
+    "IconFile": "wooden bench",
+    "NumberOfTilesNeeded": 4,
+    "BeautyRating": 3,
+    "NumberOfFrames": 4,
+    "PlacementCost": 120.0,
+    "WidthInTiles": 2,
+    "LengthInTiles": 2
+  },
+  {
+    "VariationName": "WoodenBenchWithBack",
+    "IconFile": "wooden bench version 2",
+    "NumberOfTilesNeeded": 4,
+    "BeautyRating": 4,
+    "NumberOfFrames": 4,
+    "PlacementCost": 150.0,
+    "WidthInTiles": 2,
+    "LengthInTiles": 2
+  },
+  {
+    "VariationName": "TicketCounter",
+    "IconFile": "ticket counter",
+    "NumberOfTilesNeeded": 1,
+    "BeautyRating": 3,
+    "NumberOfFrames": 4,
+    "PlacementCost": 150.0,
+    "WidthInTiles": 1,
+    "LengthInTiles": 1
   }
 ]

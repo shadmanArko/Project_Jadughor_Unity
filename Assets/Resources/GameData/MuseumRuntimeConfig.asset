@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c1e5a9b3f2d4e6a8b0c1d2e3f4a5b6c, type: 3}
+  m_Name: MuseumRuntimeConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectMuseum.MuseumRuntimeConfig
+  sleepSpotTile: {fileID: 11400000, guid: b96bd019f982d4742a90b786eb783912, type: 2}
+  gateOpenSprites:
+  - {fileID: 6158909225988827410, guid: 262227e35593de74eaab94c9dc2cbe8b, type: 3}
+  - {fileID: -89629684620649034, guid: 262227e35593de74eaab94c9dc2cbe8b, type: 3}
+  - {fileID: 4276531087112170961, guid: 262227e35593de74eaab94c9dc2cbe8b, type: 3}
+  gateClosedSprites:
+  - {fileID: -879995407564644031, guid: bda449a041c2939459bea338e8b7aa42, type: 3}
+  - {fileID: -3635766940836067051, guid: bda449a041c2939459bea338e8b7aa42, type: 3}
+  - {fileID: 4517286696755739553, guid: bda449a041c2939459bea338e8b7aa42, type: 3}
+  janitorAnimator: {fileID: 9100000, guid: 1af6646c01b9468fac1ace7164b29358, type: 2}
+  janitorObjectName: Janitor
+  trashSprites: []

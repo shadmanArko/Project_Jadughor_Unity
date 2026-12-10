@@ -25,3 +25,15 @@ MonoBehaviour:
     WidthInTiles: 1
     LengthInTiles: 1
     Prefab: {fileID: 2561895458861165457, guid: 9f00459c64e0205419ca3f64b5d9b49c, type: 3}
+  - Type: 2
+    WidthInTiles: 1
+    LengthInTiles: 1
+    Prefab: {fileID: 2561895458861165457, guid: 21ff07fc79164639b4b1136781470b24, type: 3}
+  - Type: 2
+    WidthInTiles: 2
+    LengthInTiles: 2
+    Prefab: {fileID: 2561895458861165457, guid: 68d224dc91d1451d8988aa4d1f9ae7e5, type: 3}
+  - Type: 3
+    WidthInTiles: 2
+    LengthInTiles: 2
+    Prefab: {fileID: 2561895458861165457, guid: 5a65ad1fbd1448db997fcf3b0a2a0bc9, type: 3}

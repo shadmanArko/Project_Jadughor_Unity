@@ -1,7 +1,6 @@
 using System;
-using System.IO;
-using ProjectMuseum.Data;
 using ProjectMuseum.Narrative;
+using ProjectMuseum.Save;
 using UniRx;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -38,8 +37,8 @@ namespace Systems.MainMenuSystem.Models
 
         public void ExecuteContinue()
         {
-            // MuseumDataModel loads museumData.json and PlayerInfoProvider loads
-            // playerInfo.json when the Museum scene boots.
+            // MuseumDataModel and PlayerInfoProvider read Saves/save.json when the
+            // Museum scene boots (GameSaveService).
             SceneManager.LoadSceneAsync(_museumSceneName);
         }
 
@@ -60,11 +59,11 @@ namespace Systems.MainMenuSystem.Models
         public AsyncOperation StartNewGame(PlayerInfo info)
         {
             // Godot LoadDataForNewGame(): fresh SaveData built from "Starting Data".
-            // Unity equivalent: delete the museum save so MuseumDataModel runs
-            // InitializeNewGame() from its MuseumDataAsset on the next boot.
-            if (File.Exists(MuseumDataModel.SavePath)) File.Delete(MuseumDataModel.SavePath);
-
-            PlayerProfileStore.Save(info);
+            // Unity: wipe the save and store only the new profile. The Museum scene then
+            // finds no museum section, runs InitializeNewGame() from
+            // Resources/GameData/NewGameStartingData.json and writes the full starting save.
+            GameSaveService.DeleteSave();
+            GameSaveService.SavePlayerInfo(info);
             PlayerInfoProvider.SetProfile(info);
             _hasSaveData.Value = true;
 
@@ -76,7 +75,6 @@ namespace Systems.MainMenuSystem.Models
             _hasSaveData.Dispose();
         }
 
-        private static bool CheckForSaveData() =>
-            PlayerProfileStore.Exists || File.Exists(MuseumDataModel.SavePath);
+        private static bool CheckForSaveData() => GameSaveService.HasSave;
     }
 }

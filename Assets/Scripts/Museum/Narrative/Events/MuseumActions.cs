@@ -74,5 +74,19 @@ namespace ProjectMuseum.Narrative
         // ── Player ──────────────────────────────────────────────────────
         /// <summary>The player profile changed (e.g. completed-scene bookkeeping).</summary>
         public static Action<PlayerInfo> OnPlayerInfoUpdated;
+
+        // ── Day cycle (Godot DayEndController / MuseumTimeSystem) ───────
+        /// <summary>The day is over (player chose to sleep, or forced bedtime). Day-end report hooks here.</summary>
+        public static Action DayEnded;
+        /// <summary>Sleep started: the screen fades and the game is saved.</summary>
+        public static Action OnPlayerSleepAndSavedGame;
+        /// <summary>Sleep finished: the clock now shows the next morning.</summary>
+        public static Action OnSleepComplete;
+        /// <summary>Show a short warning toast (Godot OnNeedOfWarning), e.g. "It is getting late".</summary>
+        public static Action<string> OnNeedOfWarning;
+
+        // ── Story ───────────────────────────────────────────────────────
+        /// <summary>The last story scene of the current content finished (Godot OnConceptStoryCompleted).</summary>
+        public static Action OnConceptStoryCompleted;
     }
 }

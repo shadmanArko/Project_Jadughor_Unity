@@ -11,6 +11,9 @@ namespace ProjectMuseum.Builder
         DecorationOther,
         Sanitation,
         Flooring,
-        Wallpaper
+        Wallpaper,
+        /// <summary>Hireable staff (Staff ▸ Hiring). Not a placeable — clicking a card hires.
+        /// Appended last so the saved ints of every other type stay the same.</summary>
+        Staff
     }
 }

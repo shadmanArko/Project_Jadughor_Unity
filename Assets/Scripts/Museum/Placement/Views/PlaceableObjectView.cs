@@ -27,6 +27,13 @@ namespace ProjectMuseum.Builder
                  "renderer above/auto-collected — fine for a one-sprite prefab.")]
         [SerializeField] private SpriteRenderer primaryRenderer;
 
+        [Tooltip("ON: draw each variation at its true pixel size (Native Pixels Per Unit) instead of " +
+                 "stretching it to the placeholder's width. Use for prefabs shared by art of " +
+                 "different sizes (plants, benches…). OFF keeps the original width-matching.")]
+        [SerializeField] private bool useNativePixelSize;
+        [Tooltip("Pixels per world unit of the museum art (one 32 px tile = 1 unit).")]
+        [SerializeField, Min(1f)] private float nativePixelsPerUnit = 32f;
+
         public string Id { get; private set; }
         public BuilderCardType Type { get; private set; }
         public string VariationName { get; private set; }
@@ -100,6 +107,15 @@ namespace ProjectMuseum.Builder
             SpriteRenderer target = primaryRenderer != null ? primaryRenderer
                 : (renderers != null && renderers.Length > 0 ? renderers[0] : null);
             if (target == null) return;
+
+            if (useNativePixelSize && sprite.texture != null && sprite.rect.width > 0f)
+            {
+                Vector2 nativePivot = new Vector2(
+                    sprite.pivot.x / sprite.rect.width,
+                    sprite.rect.height > 0f ? sprite.pivot.y / sprite.rect.height : 0f);
+                target.sprite = Sprite.Create(sprite.texture, sprite.rect, nativePivot, nativePixelsPerUnit);
+                return;
+            }
 
             float placeholderWidth = target.sprite != null ? target.sprite.bounds.size.x : 0f;
 

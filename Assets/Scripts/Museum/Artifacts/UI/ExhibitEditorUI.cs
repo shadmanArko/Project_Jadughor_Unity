@@ -483,6 +483,8 @@ namespace ProjectMuseum.Builder
 
             _model.AssignArtifactToSlot(_currentExhibitId, aRow * _cols + aCol, _dragInstanceId);
             _dropHandled = true;
+            // Godot DropTarget fired this on every successful drop (tutorial 2, step 2).
+            ProjectMuseum.Narrative.MuseumActions.OnPlayerPerformedTutorialRequiringAction?.Invoke("PlaceArtifactOnDisplaySlot");
         }
 
         public void EndDrag(PointerEventData e)

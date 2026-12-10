@@ -1,0 +1,58 @@
+{
+  "MuseumName": "my Museum",
+  "Money": 1000.0,
+  "TicketPrice": 12.5,
+  "OpeningHour": 9,
+  "ClosingHour": 18,
+  "Clock": {
+    "Minutes": 50,
+    "Hours": 9,
+    "Days": 1,
+    "Months": 1,
+    "Years": 1,
+    "Seconds": 0
+  },
+  "Objects": [
+    {
+      "Type": 0,
+      "VariationName": "BasicExhibit1x1",
+      "X": 4,
+      "Y": 17,
+      "WidthInTiles": 1,
+      "LengthInTiles": 1,
+      "RotationFrame": 0
+    }
+  ],
+  "Artifacts": [
+    {
+      "RawArtifactId": "ClassicalNativeAmericanTomahawk",
+      "Condition": "Decrepit",
+      "Rarity": "Common"
+    },
+    {
+      "RawArtifactId": "AncientNativeAmericanBowl",
+      "Condition": "Decrepit",
+      "Rarity": "Common"
+    },
+    {
+      "RawArtifactId": "ClassicalNativeAmericanShellCurrency",
+      "Condition": "Decrepit",
+      "Rarity": "Common"
+    },
+    {
+      "RawArtifactId": "ClassicalNativeAmericanShellCurrency",
+      "Condition": "Decrepit",
+      "Rarity": "Common"
+    },
+    {
+      "RawArtifactId": "ClassicalNativeAmericanShellCurrency",
+      "Condition": "Decrepit",
+      "Rarity": "Common"
+    },
+    {
+      "RawArtifactId": "AncientNativeAmericanBowl",
+      "Condition": "Decrepit",
+      "Rarity": "Common"
+    }
+  ]
+}

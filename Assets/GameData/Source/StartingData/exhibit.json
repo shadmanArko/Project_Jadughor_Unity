@@ -1,0 +1,27 @@
+[
+  {
+	"Id": "a3593d27-2ded-4535-b775-9f02e683c1cd",
+	"ExhibitVariationName": "BasicExhibit1x1",
+	"XPosition": -17,
+	"YPosition": -4,
+	"OccupiedTileIds": [
+	  "f01392b7-9009-4357-b884-3c6701a7c409"
+	],
+	"RotationFrame": 0,
+	"ArtifactIds": [],
+	"ExhibitDecoration": "string",
+	"ArtifactGridSlots2X2s": [
+		{
+		  "Slot0": "",
+		  "Slot1": "",
+		  "Slot2": "",
+		  "Slot3": ""
+		}
+	  ],
+	"ExhibitArtifactSlot1": "",
+	"ExhibitArtifactSlot2": "string",
+	"ExhibitArtifactSlot3": "string",
+	"ExhibitArtifactSlot4": "string",
+	"ExhibitArtifactSlot5": "string"
+  }
+]

@@ -12,6 +12,8 @@ namespace ProjectMuseum.Builder
     public class ExhibitVariation
     {
         public string VariationName;
+        /// <summary>Optional art file name (without extension) when it differs from the name above.</summary>
+        public string IconFile;
         public float Price;
         public string ExhibitDecoration;
         public string ExhibitSize;
@@ -33,6 +35,8 @@ namespace ProjectMuseum.Builder
     public class DecorationShopVariation
     {
         public string VariationName;
+        /// <summary>Optional art file name (without extension) when it differs from the name above.</summary>
+        public string IconFile;
         public int NumberOfTilesNeeded;
         public bool IsDrinkShop;
         public bool IsFoodShop;
@@ -50,6 +54,8 @@ namespace ProjectMuseum.Builder
     public class DecorationOtherVariation
     {
         public string VariationName;
+        /// <summary>Optional art file name (without extension) when it differs from the name above.</summary>
+        public string IconFile;
         public int NumberOfTilesNeeded;
         public int BeautyRating;
         public int NumberOfFrames;
@@ -65,6 +71,8 @@ namespace ProjectMuseum.Builder
     public class SanitationVariation
     {
         public string SanitationId;
+        /// <summary>Optional art file name (without extension) when it differs from the name above.</summary>
+        public string IconFile;
         public float PlacementCost;
         public int CanAccomodate;
         public int LengthInTiles;

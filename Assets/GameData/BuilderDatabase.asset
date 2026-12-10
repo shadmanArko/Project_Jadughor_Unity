@@ -15,6 +15,7 @@ MonoBehaviour:
   exhibits:
   - Data:
       VariationName: BasicExhibit1x1
+      IconFile: 
       Price: 50
       ExhibitDecoration: Sprite-0006
       ExhibitSize: small
@@ -25,13 +26,14 @@ MonoBehaviour:
       IsWallExhibit: 0
       WidthInTiles: 1
       LengthInTiles: 1
-    Icon: {fileID: 2800000, guid: a1fac4690cbefa74496f321a379039f3, type: 3}
+    Icon: {fileID: 2800000, guid: 88520a32891aa72429a25244fa6d5715, type: 3}
   - Data:
       VariationName: BasicExhibit4x4
+      IconFile: 
       Price: 50
       ExhibitDecoration: Sprite-0009
       ExhibitSize: Large
-      NumberOfTilesNeeded: 4
+      NumberOfTilesNeeded: 2
       TilesExtendInDirection: Right
       IsHangingExhibit: 0
       NumberOfFrames: 4
@@ -39,9 +41,94 @@ MonoBehaviour:
       WidthInTiles: 2
       LengthInTiles: 2
     Icon: {fileID: 2800000, guid: fb8d08037c0b33e4c853710d94822c9d, type: 3}
+  - Data:
+      VariationName: DarkExhibit1x1
+      IconFile: dark exhibit 1x1
+      Price: 60
+      ExhibitDecoration: 
+      ExhibitSize: small
+      NumberOfTilesNeeded: 1
+      TilesExtendInDirection: Both
+      IsHangingExhibit: 0
+      NumberOfFrames: 4
+      IsWallExhibit: 0
+      WidthInTiles: 1
+      LengthInTiles: 1
+    Icon: {fileID: 2800000, guid: a1fac4690cbefa74496f321a379039f3, type: 3}
+  - Data:
+      VariationName: GreyExhibit1x1
+      IconFile: grey exhibit 1x1
+      Price: 60
+      ExhibitDecoration: 
+      ExhibitSize: small
+      NumberOfTilesNeeded: 1
+      TilesExtendInDirection: Both
+      IsHangingExhibit: 0
+      NumberOfFrames: 4
+      IsWallExhibit: 0
+      WidthInTiles: 1
+      LengthInTiles: 1
+    Icon: {fileID: 2800000, guid: 9c248509012734e43b7c48c1bbb6a2de, type: 3}
+  - Data:
+      VariationName: DarkExhibit2x2
+      IconFile: dark exhibit  4x4
+      Price: 90
+      ExhibitDecoration: 
+      ExhibitSize: Large
+      NumberOfTilesNeeded: 4
+      TilesExtendInDirection: Both
+      IsHangingExhibit: 0
+      NumberOfFrames: 4
+      IsWallExhibit: 0
+      WidthInTiles: 2
+      LengthInTiles: 2
+    Icon: {fileID: 2800000, guid: 35c4af29e497660448e0fbb528f5bfb0, type: 3}
+  - Data:
+      VariationName: GreyExhibit2x2
+      IconFile: grey exhibit 4x4
+      Price: 90
+      ExhibitDecoration: 
+      ExhibitSize: Large
+      NumberOfTilesNeeded: 4
+      TilesExtendInDirection: Both
+      IsHangingExhibit: 0
+      NumberOfFrames: 4
+      IsWallExhibit: 0
+      WidthInTiles: 2
+      LengthInTiles: 2
+    Icon: {fileID: 2800000, guid: 859383d3908f2af4aa5f48fde9dd4dd9, type: 3}
+  - Data:
+      VariationName: WoodenExhibit1x1
+      IconFile: 1x1 wooden
+      Price: 40
+      ExhibitDecoration: 
+      ExhibitSize: small
+      NumberOfTilesNeeded: 1
+      TilesExtendInDirection: Both
+      IsHangingExhibit: 0
+      NumberOfFrames: 1
+      IsWallExhibit: 0
+      WidthInTiles: 1
+      LengthInTiles: 1
+    Icon: {fileID: 2800000, guid: c42c4389c6303e547958fbe014cef3d2, type: 3}
+  - Data:
+      VariationName: WoodenExhibit2x2
+      IconFile: 2x2 wooden
+      Price: 70
+      ExhibitDecoration: 
+      ExhibitSize: Large
+      NumberOfTilesNeeded: 4
+      TilesExtendInDirection: Both
+      IsHangingExhibit: 0
+      NumberOfFrames: 1
+      IsWallExhibit: 0
+      WidthInTiles: 2
+      LengthInTiles: 2
+    Icon: {fileID: 2800000, guid: b6768c5d35a2dd346854a34dd4db287f, type: 3}
   decorationShops:
   - Data:
       VariationName: vendingmachine1
+      IconFile: 
       NumberOfTilesNeeded: 1
       IsDrinkShop: 1
       IsFoodShop: 0
@@ -55,6 +142,7 @@ MonoBehaviour:
     Icon: {fileID: 2800000, guid: 93708e51c68da8d42932551e98ee8803, type: 3}
   - Data:
       VariationName: vendingmachine2
+      IconFile: 
       NumberOfTilesNeeded: 1
       IsDrinkShop: 0
       IsFoodShop: 1
@@ -69,25 +157,78 @@ MonoBehaviour:
   decorationOthers:
   - Data:
       VariationName: plant_fern_1
+      IconFile: 
       NumberOfTilesNeeded: 1
       BeautyRating: 4
       NumberOfFrames: 4
       PlacementCost: 100
-      WidthInTiles: 0
-      LengthInTiles: 0
+      WidthInTiles: 1
+      LengthInTiles: 1
     Icon: {fileID: 2800000, guid: 3b2ea7cd8ab67584898fd5c13b46a879, type: 3}
   - Data:
       VariationName: plant_fern_2
+      IconFile: 
       NumberOfTilesNeeded: 1
       BeautyRating: 4
       NumberOfFrames: 4
       PlacementCost: 75
-      WidthInTiles: 0
-      LengthInTiles: 0
+      WidthInTiles: 1
+      LengthInTiles: 1
     Icon: {fileID: 2800000, guid: 290a5864996262645979172156969462, type: 3}
+  - Data:
+      VariationName: PlantMiniTree1
+      IconFile: plant mini tree1
+      NumberOfTilesNeeded: 1
+      BeautyRating: 4
+      NumberOfFrames: 4
+      PlacementCost: 60
+      WidthInTiles: 1
+      LengthInTiles: 1
+    Icon: {fileID: 2800000, guid: 7549646739ffd5f4c9286f1f440fd742, type: 3}
+  - Data:
+      VariationName: PlantMiniTree2
+      IconFile: plant mini tree2
+      NumberOfTilesNeeded: 1
+      BeautyRating: 5
+      NumberOfFrames: 4
+      PlacementCost: 80
+      WidthInTiles: 1
+      LengthInTiles: 1
+    Icon: {fileID: 2800000, guid: ccfd032ded380b242b1cc0836aa101f5, type: 3}
+  - Data:
+      VariationName: WoodenBench
+      IconFile: wooden bench
+      NumberOfTilesNeeded: 4
+      BeautyRating: 3
+      NumberOfFrames: 4
+      PlacementCost: 120
+      WidthInTiles: 2
+      LengthInTiles: 2
+    Icon: {fileID: 2800000, guid: 775fd7346eebc9c448cd7df15786ff3c, type: 3}
+  - Data:
+      VariationName: WoodenBenchWithBack
+      IconFile: wooden bench version 2
+      NumberOfTilesNeeded: 4
+      BeautyRating: 4
+      NumberOfFrames: 4
+      PlacementCost: 150
+      WidthInTiles: 2
+      LengthInTiles: 2
+    Icon: {fileID: 2800000, guid: 98b931d32686d9e498192c3defb86600, type: 3}
+  - Data:
+      VariationName: TicketCounter
+      IconFile: ticket counter
+      NumberOfTilesNeeded: 1
+      BeautyRating: 3
+      NumberOfFrames: 4
+      PlacementCost: 150
+      WidthInTiles: 1
+      LengthInTiles: 1
+    Icon: {fileID: 2800000, guid: b332dbc590ca9ad4baed5ec126b77f48, type: 3}
   sanitations:
   - Data:
       SanitationId: Toilet1
+      IconFile: 
       PlacementCost: 50
       CanAccomodate: 2
       LengthInTiles: 2

@@ -3,8 +3,17 @@ guid: 9c248509012734e43b7c48c1bbb6a2de
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2929158150225594098
+      213: 7810603499424968418
     second: grey exhibit 1x1 _0
+  - first:
+      213: 2177769198100728950
+    second: grey exhibit 1x1 _1
+  - first:
+      213: -5831979109554994940
+    second: grey exhibit 1x1 _2
+  - first:
+      213: 4093101622361518506
+    second: grey exhibit 1x1 _3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -105,18 +114,84 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 128
+        width: 32
         height: 24
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2f6032b71d576a820800000000000000
-      internalID: 2929158150225594098
+      spriteID: c9f5c67f76711f929045082471fa04f3
+      internalID: 7810603499424968418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grey exhibit 1x1 _1
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 32
+        height: 24
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05e63de003d7e27b11aa6afdc9f0a190
+      internalID: 2177769198100728950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grey exhibit 1x1 _2
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 32
+        height: 24
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfe581ac4b6096d2e70742fdd9e38544
+      internalID: -5831979109554994940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grey exhibit 1x1 _3
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 32
+        height: 24
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f6139617e6f1637837c0fd4b68b0ba7
+      internalID: 4093101622361518506
       vertices: []
       indices: 
       edges: []
@@ -125,7 +200,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 2b8ae6e039c392742bea14cae1e8ae4a
     internalID: 0
     vertices: []
     indices: 
@@ -133,9 +208,14 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":1.0},"gridSpriteSize":{"x":32.0,"y":24.0},"gridSpriteOffset":{"x":2.0,"y":2.0},"gridSpritePadding":{"x":4.0,"y":2.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      grey exhibit 1x1 _0: 2929158150225594098
+      grey exhibit 1x1 _0: 7810603499424968418
+      grey exhibit 1x1 _1: 2177769198100728950
+      grey exhibit 1x1 _2: -5831979109554994940
+      grey exhibit 1x1 _3: 4093101622361518506
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

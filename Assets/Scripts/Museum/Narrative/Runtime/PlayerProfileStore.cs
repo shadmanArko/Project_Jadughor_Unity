@@ -1,57 +1,28 @@
-using System;
-using System.IO;
-using UnityEngine;
+using ProjectMuseum.Save;
 
 namespace ProjectMuseum.Narrative
 {
     /// <summary>
-    /// Disk persistence for <see cref="PlayerInfo"/> (name, gender, tutorial switch,
-    /// story/tutorial progress). Replaces the PlayerInfo half of Godot's
-    /// <c>SaveLoadService.Save(saveData)</c>. Lives next to <c>museumData.json</c>
-    /// in <see cref="Application.persistentDataPath"/>.
-    ///
-    /// Written by the New Game setup screen, read by <see cref="PlayerInfoProvider"/>
-    /// when the Museum scene boots, and re-written whenever the narrative system
-    /// raises <see cref="MuseumActions.OnPlayerInfoUpdated"/>.
+    /// The PlayerInfo half of the game save (name, gender, tutorial switch, story/tutorial
+    /// progress). Thin facade over <see cref="GameSaveService"/>, which keeps PlayerInfo and the
+    /// museum in one <c>Saves/save.json</c> like Godot's <c>SaveData</c>.
     /// </summary>
     public static class PlayerProfileStore
     {
-        public static string SavePath => Path.Combine(Application.persistentDataPath, "playerInfo.json");
+        public static string SavePath => GameSaveService.SavePath;
 
-        public static bool Exists => File.Exists(SavePath);
+        /// <summary>True when a saved profile exists (a game was started).</summary>
+        public static bool Exists => GameSaveService.Load()?.PlayerInfo != null && GameSaveService.HasSave;
 
-        public static void Save(PlayerInfo info)
-        {
-            if (info == null) return;
-            try
-            {
-                File.WriteAllText(SavePath, JsonUtility.ToJson(info, true));
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"[PlayerProfileStore] Save failed: {e.Message}");
-            }
-        }
+        public static void Save(PlayerInfo info) => GameSaveService.SavePlayerInfo(info);
 
         public static bool TryLoad(out PlayerInfo info)
         {
-            info = null;
-            if (!Exists) return false;
-            try
-            {
-                info = JsonUtility.FromJson<PlayerInfo>(File.ReadAllText(SavePath));
-                return info != null;
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"[PlayerProfileStore] Load failed: {e.Message}");
-                return false;
-            }
+            info = GameSaveService.Load()?.PlayerInfo;
+            return info != null && !string.IsNullOrEmpty(info.Name);
         }
 
-        public static void Delete()
-        {
-            if (Exists) File.Delete(SavePath);
-        }
+        /// <summary>Removes the whole save (profile and museum) — used by New Game.</summary>
+        public static void Delete() => GameSaveService.DeleteSave();
     }
 }

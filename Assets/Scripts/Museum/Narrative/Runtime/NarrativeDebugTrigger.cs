@@ -42,7 +42,9 @@ namespace ProjectMuseum.Narrative
 
         private void Start()
         {
-            if (playStorySceneOnStart)
+            // The real game flow (MuseumStoryDirector) resumes the saved story; auto-playing scene 1
+            // here as well would restart it on every load.
+            if (playStorySceneOnStart && FindFirstObjectByType<MuseumStoryDirector>() == null)
                 MuseumActions.PlayStoryScene?.Invoke(storySceneOnStart);
         }
 

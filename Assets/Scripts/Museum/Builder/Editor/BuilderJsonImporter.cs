@@ -35,28 +35,28 @@ namespace ProjectMuseum.Builder.EditorTools
             var exList = new List<BuilderDatabase.ExhibitEntry>();
             foreach (var v in Read<ExhibitVariation>("exhibitVariations.json"))
                 exList.Add(new BuilderDatabase.ExhibitEntry
-                { Data = v, Icon = ResolveIcon("Exhibits", v.VariationName) });
+                { Data = v, Icon = ResolveIcon("Exhibits", Pick(v.IconFile, v.VariationName)) });
             db.SetExhibits(exList); exhibits = exList.Count;
 
             // DecorationShop
             var shopList = new List<BuilderDatabase.DecorationShopEntry>();
             foreach (var v in Read<DecorationShopVariation>("decorationShopVariations.json"))
                 shopList.Add(new BuilderDatabase.DecorationShopEntry
-                { Data = v, Icon = ResolveIcon("DecorationShops", v.VariationName) });
+                { Data = v, Icon = ResolveIcon("DecorationShops", Pick(v.IconFile, v.VariationName)) });
             db.SetDecorationShops(shopList); shops = shopList.Count;
 
             // DecorationOther
             var otherList = new List<BuilderDatabase.DecorationOtherEntry>();
             foreach (var v in Read<DecorationOtherVariation>("decorationOtherVariations.json"))
                 otherList.Add(new BuilderDatabase.DecorationOtherEntry
-                { Data = v, Icon = ResolveIcon("DecorationOthers", v.VariationName) });
+                { Data = v, Icon = ResolveIcon("DecorationOthers", Pick(v.IconFile, v.VariationName), "Decorations") });
             db.SetDecorationOthers(otherList); others = otherList.Count;
 
             // Sanitation (name field is SanitationId)
             var sanitList = new List<BuilderDatabase.SanitationEntry>();
             foreach (var v in Read<SanitationVariation>("sanitationVariations.json"))
                 sanitList.Add(new BuilderDatabase.SanitationEntry
-                { Data = v, Icon = ResolveIcon("Sanitations", v.SanitationId) });
+                { Data = v, Icon = ResolveIcon("Sanitations", Pick(v.IconFile, v.SanitationId)) });
             db.SetSanitations(sanitList); sanit = sanitList.Count;
 
             // Wallpaper
@@ -88,11 +88,25 @@ namespace ProjectMuseum.Builder.EditorTools
             return JsonHelper.FromJsonArray<T>(File.ReadAllText(path));
         }
 
-        /// <summary>Find a Texture2D whose filename exactly (trimmed, ci) matches name.</summary>
-        private static Texture2D ResolveIcon(string categoryFolder, string name)
+        private static string Pick(string iconFile, string name) =>
+            string.IsNullOrWhiteSpace(iconFile) ? name : iconFile;
+
+        /// <summary>
+        /// Find a Texture2D whose filename exactly (trimmed, ci) matches name — in the category
+        /// folder, then in any <paramref name="fallbackFolders"/> (e.g. benches and the ticket
+        /// counter live in Decorations/ but are DecorationOther placeables).
+        /// </summary>
+        private static Texture2D ResolveIcon(string categoryFolder, string name, params string[] fallbackFolders)
         {
             if (string.IsNullOrEmpty(name)) return null;
+            Texture2D found = ResolveIconIn(categoryFolder, name, warnIfMissing: fallbackFolders.Length == 0);
+            for (int i = 0; found == null && i < fallbackFolders.Length; i++)
+                found = ResolveIconIn(fallbackFolders[i], name, warnIfMissing: i == fallbackFolders.Length - 1);
+            return found;
+        }
 
+        private static Texture2D ResolveIconIn(string categoryFolder, string name, bool warnIfMissing)
+        {
             string folder = $"{SpriteRoot}/{categoryFolder}";
             if (!AssetDatabase.IsValidFolder(folder))
             {
@@ -113,6 +127,7 @@ namespace ProjectMuseum.Builder.EditorTools
 
             if (matches.Count == 0)
             {
+                if (!warnIfMissing) return null;
                 Debug.LogWarning($"[BuilderJsonImporter] No icon '{wanted}' in {folder} — card will use a placeholder.");
                 return null;
             }

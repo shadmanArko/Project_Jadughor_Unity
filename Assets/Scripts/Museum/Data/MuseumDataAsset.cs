@@ -23,8 +23,11 @@ namespace ProjectMuseum.Data
                  "LEAVE EMPTY to keep whatever the scene already shows — floor " +
                  "records then only fill in as the player actually paints tiles.")]
         public string DefaultTileVariationName = "";
-        [Tooltip("Money a brand-new museum starts with.")]
+        [Tooltip("Money a brand-new museum starts with (overridden by the starting data's Money).")]
         public float StartingMoney = 1000f;
+        [Tooltip("New-game starting data JSON (ported from Godot 'Game Data/Starting Data'). " +
+                 "Empty = Resources/GameData/NewGameStartingData.json.")]
+        public TextAsset NewGameStartingData;
 
         /// <summary>Reset the working copy to a blank museum (used on New Game).</summary>
         public void ResetToNewGame()

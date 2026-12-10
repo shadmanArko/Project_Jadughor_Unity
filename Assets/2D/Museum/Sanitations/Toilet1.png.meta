@@ -3,16 +3,16 @@ guid: 3e70487f6eb477840bb0ad50343f5912
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1020285944282886606
+      213: -7802830787667570391
     second: Toilet1_0
   - first:
-      213: 8608685193134481351
+      213: -63648338617683101
     second: Toilet1_1
   - first:
-      213: -7464540668453093024
+      213: 150584545260788608
     second: Toilet1_2
   - first:
-      213: 6701553376031825477
+      213: -2219338247788075637
     second: Toilet1_3
   externalObjects: {}
   serializedVersion: 13
@@ -46,7 +46,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -60,7 +60,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 32
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -112,20 +112,20 @@ TextureImporter:
       name: Toilet1_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 62
-        height: 89
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 1
+        y: 1
+        width: 60
+        height: 87
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 23ec1b1e65737d1f0800000000000000
-      internalID: -1020285944282886606
+      spriteID: 1299095a41675d5655c1011c4ffe38bb
+      internalID: -7802830787667570391
       vertices: []
       indices: 
       edges: []
@@ -134,20 +134,20 @@ TextureImporter:
       name: Toilet1_1
       rect:
         serializedVersion: 2
-        x: 62
-        y: 0
-        width: 62
-        height: 89
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 63
+        y: 1
+        width: 60
+        height: 87
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7cf12f78291387770800000000000000
-      internalID: 8608685193134481351
+      spriteID: 1d80e231cdb351ca311bd3f5c045fde3
+      internalID: -63648338617683101
       vertices: []
       indices: 
       edges: []
@@ -156,20 +156,20 @@ TextureImporter:
       name: Toilet1_2
       rect:
         serializedVersion: 2
-        x: 124
-        y: 0
-        width: 62
-        height: 89
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 125
+        y: 1
+        width: 60
+        height: 87
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 06185659fcf986890800000000000000
-      internalID: -7464540668453093024
+      spriteID: a03e9b4a5151b2ce8b5e92dc1d9cd527
+      internalID: 150584545260788608
       vertices: []
       indices: 
       edges: []
@@ -178,20 +178,20 @@ TextureImporter:
       name: Toilet1_3
       rect:
         serializedVersion: 2
-        x: 186
-        y: 0
-        width: 62
-        height: 89
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 187
+        y: 1
+        width: 60
+        height: 87
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 54e52b50a43b00d50800000000000000
-      internalID: 6701553376031825477
+      spriteID: 47ad267c12faa50f67cc9d5cc3b9b210
+      internalID: -2219338247788075637
       vertices: []
       indices: 
       edges: []
@@ -200,7 +200,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 2b8ae6e039c392742bea14cae1e8ae4a
     internalID: 0
     vertices: []
     indices: 
@@ -208,12 +208,14 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":1.0},"gridSpriteSize":{"x":32.0,"y":24.0},"gridSpriteOffset":{"x":2.0,"y":2.0},"gridSpritePadding":{"x":4.0,"y":2.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      Toilet1_0: -1020285944282886606
-      Toilet1_1: 8608685193134481351
-      Toilet1_2: -7464540668453093024
-      Toilet1_3: 6701553376031825477
+      Toilet1_0: -7802830787667570391
+      Toilet1_1: -63648338617683101
+      Toilet1_2: 150584545260788608
+      Toilet1_3: -2219338247788075637
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

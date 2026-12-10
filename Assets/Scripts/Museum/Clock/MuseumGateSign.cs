@@ -37,17 +37,29 @@ namespace ProjectMuseum.Clock
             ShowRestingFrame();
         }
 
+        // Follow changes made elsewhere (MuseumGateController opening/closing on the hour).
+        private void OnEnable() => MuseumActions.OnClickMuseumGateToggle += OnGateChanged;
+        private void OnDisable() => MuseumActions.OnClickMuseumGateToggle -= OnGateChanged;
+
         private void Start()
         {
-            MuseumActions.OnClickMuseumGateToggle?.Invoke(_open);
+            // With a MuseumGateController in the scene it decides the starting state (opening
+            // hours); announcing our own default here would fight it.
+            if (FindFirstObjectByType<MuseumGateController>() == null)
+                MuseumActions.OnClickMuseumGateToggle?.Invoke(_open);
         }
 
         /// <summary>Hooked to the sign's Button.</summary>
         public void Toggle()
         {
-            _open = !_open;
-            MuseumActions.OnClickMuseumGateToggle?.Invoke(_open);
+            MuseumActions.OnClickMuseumGateToggle?.Invoke(!_open); // → OnGateChanged spins the sign
+        }
 
+        private void OnGateChanged(bool open)
+        {
+            if (open == _open) return;
+            _open = open;
+            if (!isActiveAndEnabled) { ShowRestingFrame(); return; }
             if (_spin != null) StopCoroutine(_spin);
             _spin = StartCoroutine(Spin(_open ? openingFrames : closingFrames));
         }
