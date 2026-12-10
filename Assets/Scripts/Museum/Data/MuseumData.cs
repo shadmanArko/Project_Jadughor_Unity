@@ -182,6 +182,8 @@ namespace ProjectMuseum.Data
     public class ExhibitData
     {
         public string Id;
+        /// <summary>Glass case shown (exhibit editor ▸ Glass toggle). Old saves default to on.</summary>
+        public bool GlassOn = true;
         /// <summary>Which owned artifact sits in which display slot of this exhibit.</summary>
         public List<ArtifactSlotAssignment> Slots = new List<ArtifactSlotAssignment>();
     }

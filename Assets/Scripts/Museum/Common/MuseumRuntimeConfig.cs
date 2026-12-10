@@ -30,6 +30,16 @@ namespace ProjectMuseum
         [Tooltip("Scene object that is the janitor (gets a JanitorAgent if it has none).")]
         public string janitorObjectName = "Janitor";
 
+        [Header("Story characters")]
+        [Tooltip("Key art shown above a character you can talk to (Keyboard Letters ▸ E).")]
+        public Sprite interactPromptSprite;
+        [Tooltip("Spawned by StoryCastDirector when the scene has no character with that id. " +
+                 "Made by Tools ▸ Project Museum ▸ Story Characters ▸ Build Character Prefabs.")]
+        public GameObject professorPrefab;
+        public GameObject buddyPrefab;
+        public GameObject emilyPrefab;
+        public GameObject storyPlayerPrefab;
+
         [Header("Trash")]
         [Tooltip("Your trash sprites. Used by a runtime-added TrashSystem. Empty = trash is invisible.")]
         public Sprite[] trashSprites;

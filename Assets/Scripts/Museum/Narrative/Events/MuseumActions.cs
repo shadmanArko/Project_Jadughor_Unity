@@ -85,6 +85,10 @@ namespace ProjectMuseum.Narrative
         /// <summary>Show a short warning toast (Godot OnNeedOfWarning), e.g. "It is getting late".</summary>
         public static Action<string> OnNeedOfWarning;
 
+        // ── Characters ──────────────────────────────────────────────────
+        /// <summary>The player talked to a story character (E next to them, or a click). Arg = character id.</summary>
+        public static Action<string> OnPlayerInteractWith;
+
         // ── Story ───────────────────────────────────────────────────────
         /// <summary>The last story scene of the current content finished (Godot OnConceptStoryCompleted).</summary>
         public static Action OnConceptStoryCompleted;

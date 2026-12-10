@@ -23,4 +23,9 @@ MonoBehaviour:
   - {fileID: 4517286696755739553, guid: bda449a041c2939459bea338e8b7aa42, type: 3}
   janitorAnimator: {fileID: 9100000, guid: 1af6646c01b9468fac1ace7164b29358, type: 2}
   janitorObjectName: Janitor
+  interactPromptSprite: {fileID: -173530099807541425, guid: 1f7e28dde73890f4b99b67e5f1992e63, type: 3}
+  professorPrefab: {fileID: 938231629242824239, guid: 3da22a2c23b98ac4bab707affc8a0884, type: 3}
+  buddyPrefab: {fileID: 1067466603117274408, guid: 8d5f7bc7f4b7b054cb70a87993a5489b, type: 3}
+  emilyPrefab: {fileID: 4859338974195169997, guid: c37262f03a8b78044a0f9844732d4768, type: 3}
+  storyPlayerPrefab: {fileID: 7473614104562503653, guid: cf6ecb6eec5fcac4b98b61b43bece5dc, type: 3}
   trashSprites: []

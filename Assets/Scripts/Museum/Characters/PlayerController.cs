@@ -107,6 +107,35 @@ namespace ProjectMuseum.Characters
         /// <summary>The cell the player is standing on (or stepping away from mid-step).</summary>
         public Vector3Int CurrentCell => _currentCell;
 
+        /// <summary>Last direction the player faced, in tile coords (e.g. (0,-1) = toward the camera).</summary>
+        public Vector2Int FacingDirection => _faceDirection;
+
+        /// <summary>True while hidden by story scenes (StoryCastDirector).</summary>
+        public bool IsHidden { get; private set; }
+
+        private Vector2Int _faceDirection = new Vector2Int(0, -1);
+
+        /// <summary>Put the player on a cell instantly (story hand-overs). Cancels any step in progress.</summary>
+        public void TeleportTo(Vector3Int cell)
+        {
+            _isMoving = false;
+            _currentCell = cell;
+            _targetCell = cell;
+            if (grid != null) transform.position = CellToWorld(cell);
+            UpdateSortingCell(cell);
+        }
+
+        /// <summary>
+        /// Hide the player (renderers off, no input) while a story stand-in is on screen, and
+        /// bring them back. Godot did this with Visible on the game character.
+        /// </summary>
+        public void SetHidden(bool hidden)
+        {
+            IsHidden = hidden;
+            foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = !hidden;
+            enabled = !hidden;
+        }
+
         private void Awake()
         {
             if (grid == null) grid = FindFirstObjectByType<Grid>();
@@ -341,6 +370,7 @@ namespace ProjectMuseum.Characters
 
         private void Face(Vector2Int direction)
         {
+            if (direction != Vector2Int.zero) _faceDirection = direction;
             // S (-Y) and A (-X) head toward the camera; W (+Y) and D (+X) head away.
             _facingDown = direction.x < 0 || direction.y < 0;
 

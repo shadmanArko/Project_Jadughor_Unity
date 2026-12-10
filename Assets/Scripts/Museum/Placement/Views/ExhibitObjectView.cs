@@ -100,6 +100,15 @@ namespace ProjectMuseum.Builder
                 if (sr.gameObject.name.ToLowerInvariant().Contains("glass")) yield return sr;
         }
 
+        /// <summary>Glass case on/off from the exhibit's saved flag (exhibit editor ▸ Glass).</summary>
+        private void ApplyGlass()
+        {
+            if (_model == null || string.IsNullOrEmpty(Id)) return;
+            bool on = _model.GetExhibitData(Id)?.GlassOn ?? true;
+            foreach (SpriteRenderer g in ResolveGlassRenderers())
+                g.enabled = on;
+        }
+
         private void OnArtifactsChanged(string exhibitId)
         {
             if (exhibitId == Id) RenderArtifacts();
@@ -109,6 +118,7 @@ namespace ProjectMuseum.Builder
 
         private void RenderArtifacts()
         {
+            ApplyGlass();
             if (_layout == null) return;
 
             _layout.SetAllSlotsVisible(false); // hide every slot; occupied ones re-shown below

@@ -279,14 +279,63 @@ namespace ProjectMuseum.Data
         }
 
         /// <summary>Every footprint cell must exist (developed) and be unoccupied.</summary>
-        public bool CanPlace(Vector2Int anchor, int width, int length)
+        public bool CanPlace(Vector2Int anchor, int width, int length) => CanPlace(anchor, width, length, null);
+
+        /// <summary>
+        /// As <see cref="CanPlace(Vector2Int,int,int)"/>, but tiles occupied by
+        /// <paramref name="ignoreObjectId"/> count as free (moving an object onto/near itself).
+        /// </summary>
+        public bool CanPlace(Vector2Int anchor, int width, int length, string ignoreObjectId)
         {
             foreach (Vector2Int cell in FootprintCells(anchor, width, length))
             {
                 if (!_tileLookup.TryGetValue(cell, out MuseumTileData tile)) return false;
-                if (tile.IsOccupied) return false;
+                if (tile.IsOccupied && tile.OccupantId != ignoreObjectId) return false;
             }
             return true;
+        }
+
+        /// <summary>
+        /// Move a placed object to a new anchor/rotation, keeping its Id — so an exhibit keeps its
+        /// artifacts. Frees the old tiles, occupies the new ones, raises
+        /// <see cref="BuilderActions.OnObjectMoved"/>. False if the new spot isn't free.
+        /// </summary>
+        public bool MoveObject(string id, Vector2Int anchor, int rotationFrame)
+        {
+            if (!_objectLookup.TryGetValue(id, out PlacedObjectData placed)) return false;
+            if (!CanPlace(anchor, placed.WidthInTiles, placed.LengthInTiles, id)) return false;
+
+            foreach (Vector2Int cell in placed.OccupiedTiles)
+                if (_tileLookup.TryGetValue(cell, out MuseumTileData tile) && tile.OccupantId == id)
+                {
+                    tile.OccupantId = "";
+                    tile.Walkable = true;
+                }
+
+            placed.X = anchor.x;
+            placed.Y = anchor.y;
+            placed.RotationFrame = rotationFrame;
+            placed.OccupiedTiles = FootprintCells(anchor, placed.WidthInTiles, placed.LengthInTiles);
+            foreach (Vector2Int cell in placed.OccupiedTiles)
+                if (_tileLookup.TryGetValue(cell, out MuseumTileData tile))
+                {
+                    tile.OccupantId = placed.Id;
+                    tile.Walkable = false;
+                }
+            foreach (Vector2Int cell in placed.OccupiedTiles)
+                if (TryGetTrashAt(cell, out TrashData litter)) RemoveTrash(litter.Id);
+
+            BuilderActions.OnObjectMoved?.Invoke(placed);
+            return true;
+        }
+
+        /// <summary>Show/hide an exhibit's glass case (saved). Re-renders the exhibit.</summary>
+        public void SetExhibitGlass(string exhibitId, bool on)
+        {
+            ExhibitData exhibit = GetExhibitData(exhibitId);
+            if (exhibit == null || exhibit.GlassOn == on) return;
+            exhibit.GlassOn = on;
+            BuilderActions.OnExhibitArtifactsChanged?.Invoke(exhibitId);
         }
 
         public bool CanAfford(float cost) => _money.Value >= cost;

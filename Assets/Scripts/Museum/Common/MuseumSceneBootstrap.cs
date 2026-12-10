@@ -4,6 +4,7 @@ using ProjectMuseum.Economy;
 using ProjectMuseum.Narrative;
 using ProjectMuseum.Save;
 using ProjectMuseum.Staff;
+using ProjectMuseum.StoryCharacters;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Zenject;
@@ -52,6 +53,7 @@ namespace ProjectMuseum
             Ensure<MuseumGateController>(host);
             Ensure<StaffManager>(host);
             Ensure<TrashSystem>(host);
+            Ensure<StoryCastDirector>(host);
             EnsureJanitor();
 
             if (context != null) context.Container.InjectGameObject(host);

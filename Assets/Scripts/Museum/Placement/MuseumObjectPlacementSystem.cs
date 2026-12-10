@@ -75,6 +75,10 @@ namespace ProjectMuseum.Builder
         private Vector2Int _lastGhostAnchor;
         private bool _hasGhostAnchor;
 
+        // Move mode (exhibit editor ▸ Move): the ghost relocates an existing object.
+        private string _movingId;
+        private GameObject _movingOriginal;
+
         // Spawned visuals by PlacedObjectData.Id (for removal support)
         private readonly Dictionary<string, GameObject> _spawned = new();
 
@@ -101,6 +105,7 @@ namespace ProjectMuseum.Builder
         private void OnEnable()
         {
             BuilderActions.OnClickBuilderCard += OnClickBuilderCard;
+            BuilderActions.OnRequestMoveObject += BeginMove;
             BuilderActions.OnObjectRemoved += OnObjectRemoved;
             BuilderActions.OnMuseumDataReloaded += OnDataReloaded;
         }
@@ -108,6 +113,7 @@ namespace ProjectMuseum.Builder
         private void OnDisable()
         {
             BuilderActions.OnClickBuilderCard -= OnClickBuilderCard;
+            BuilderActions.OnRequestMoveObject -= BeginMove;
             BuilderActions.OnObjectRemoved -= OnObjectRemoved;
             BuilderActions.OnMuseumDataReloaded -= OnDataReloaded;
             CancelPlacement();
@@ -286,7 +292,7 @@ namespace ProjectMuseum.Builder
                 _hasGhostAnchor = true;
             }
 
-            bool canPlace = _model.CanPlace(anchor, _pendingInfo.WidthInTiles, _pendingInfo.LengthInTiles);
+            bool canPlace = _model.CanPlace(anchor, _pendingInfo.WidthInTiles, _pendingInfo.LengthInTiles, _movingId);
             bool canAfford = _model.CanAfford(_pendingInfo.Cost);
             bool valid = canPlace && canAfford;
             _ghostView.SetGhostTint(valid ? validTint : invalidTint);
@@ -313,6 +319,12 @@ namespace ProjectMuseum.Builder
 
         private void TryPlaceAt(Vector2Int anchor)
         {
+            if (_movingId != null)
+            {
+                FinishMove(anchor);
+                return;
+            }
+
             PlacedObjectData placed = _model.PlaceObject(
                 _pendingType, _pendingName, anchor,
                 _pendingInfo.WidthInTiles, _pendingInfo.LengthInTiles, _pendingInfo.Cost,
@@ -323,8 +335,66 @@ namespace ProjectMuseum.Builder
             // Stays in placement mode so several can be placed in a row; right-click/Esc to stop.
         }
 
+        // ── Move mode ───────────────────────────────────────────────────
+
+        /// <summary>
+        /// Pick up a placed object (exhibit editor ▸ Move): the original hides and a free ghost
+        /// follows the mouse — same rotation (Q/E still work) and validity rules, with the
+        /// object's own tiles counting as free. Left-click drops it (same Id, so an exhibit keeps
+        /// its artifacts); right-click/Esc puts it back untouched.
+        /// </summary>
+        public void BeginMove(string objectId)
+        {
+            if (_model == null || _database == null || _prefabConfig == null) return;
+            PlacedObjectData placed = null;
+            foreach (PlacedObjectData p in _model.PlacedObjects)
+                if (p.Id == objectId) { placed = p; break; }
+            if (placed == null) return;
+
+            OnClickBuilderCard(placed.Type, placed.VariationName); // builds the ghost
+            if (!_isPlacing) return;
+
+            _movingId = objectId;
+            _pendingInfo.Cost = 0f;
+            _pendingRotationFrame = placed.RotationFrame;
+            RefreshGhostSprite();
+            if (_spawned.TryGetValue(objectId, out GameObject original) && original != null)
+            {
+                _movingOriginal = original;
+                original.SetActive(false);
+            }
+        }
+
+        private void FinishMove(Vector2Int anchor)
+        {
+            string id = _movingId;
+            if (!_model.MoveObject(id, anchor, _pendingRotationFrame)) return;
+
+            if (_movingOriginal != null)
+            {
+                sortingSystem.UnregisterObject(_movingOriginal);
+                Destroy(_movingOriginal);
+            }
+            _spawned.Remove(id);
+            _movingOriginal = null;
+            _movingId = null;
+
+            CancelPlacement();
+            BuilderActions.OnPlacementCancelled?.Invoke();
+
+            foreach (PlacedObjectData p in _model.PlacedObjects)
+                if (p.Id == id) { SpawnVisual(p); break; }
+        }
+
         private void CancelPlacement()
         {
+            if (_movingId != null)
+            {
+                if (_movingOriginal != null) _movingOriginal.SetActive(true); // cancelled: put it back
+                _movingId = null;
+                _movingOriginal = null;
+            }
+
             _isPlacing = false;
             if (_ghostGo != null)
             {

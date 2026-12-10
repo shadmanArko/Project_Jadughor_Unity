@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ProjectMuseum.Data;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -71,6 +72,35 @@ namespace ProjectMuseum.Builder
         [Tooltip("Inset of the artifact icon inside the group-sized ghost backdrop.")]
         [SerializeField] private float ghostIconPadding = 6f;
 
+        [Header("Header & actions")]
+        [Tooltip("Shows the exhibit's name (yellow header above the grid).")]
+        [SerializeField] private TMP_Text exhibitNameLabel;
+        [Tooltip("Pick the exhibit up and place it somewhere else (keeps its artifacts).")]
+        [SerializeField] private Button moveButton;
+        [Tooltip("Remove the exhibit; its artifacts go back to storage.")]
+        [SerializeField] private Button deleteButton;
+        [Tooltip("Glass case on/off for this exhibit.")]
+        [SerializeField] private Button glassToggleButton;
+        [SerializeField] private Image glassSwitchImage;
+        [SerializeField] private Sprite glassOnSprite;
+        [SerializeField] private Sprite glassOffSprite;
+
+        [Header("Storage filters")]
+        [Tooltip("Filters the storage list by artifact name or tag.")]
+        [SerializeField] private TMP_InputField searchField;
+        [Tooltip("Tab: every stored artifact.")]
+        [SerializeField] private Button tabAllButton;
+        [Tooltip("Tab: only artifacts whose size fits this exhibit's grid.")]
+        [SerializeField] private Button tabFitsButton;
+        [SerializeField] private Color tabActiveColor = Color.white;
+        [SerializeField] private Color tabInactiveColor = new Color(0.78f, 0.78f, 0.78f, 1f);
+
+        [Header("Grid sizing")]
+        [Tooltip("Resize the cells so the grid fills Grid Area for every exhibit size " +
+                 "(a 1×1 exhibit's 2×2 grid uses the same space as a 2×2 exhibit's 4×4).")]
+        [SerializeField] private bool fitCellsToArea;
+        [SerializeField] private RectTransform gridArea;
+
         [Header("Debug")]
         [Tooltip("On first open, if the player owns no artifacts, seed one of every " +
                  "catalog artifact so there's something to drag. Turn OFF for real play.")]
@@ -90,6 +120,10 @@ namespace ProjectMuseum.Builder
         private bool _dragFromSlot;
         private bool _dropHandled;
 
+        // Storage filter state
+        private bool _onlyFitting;
+        private string _search = "";
+
         // ── Lifecycle ───────────────────────────────────────────────────
 
         private void Awake()
@@ -103,6 +137,12 @@ namespace ProjectMuseum.Builder
             BuilderActions.OnExhibitClicked += Open;
             BuilderActions.OnMuseumDataReloaded += OnDataReloaded;
             if (closeButton != null) closeButton.onClick.AddListener(Close);
+            if (moveButton != null) moveButton.onClick.AddListener(MoveExhibit);
+            if (deleteButton != null) deleteButton.onClick.AddListener(DeleteExhibit);
+            if (glassToggleButton != null) glassToggleButton.onClick.AddListener(ToggleGlass);
+            if (tabAllButton != null) tabAllButton.onClick.AddListener(ShowAllTab);
+            if (tabFitsButton != null) tabFitsButton.onClick.AddListener(ShowFitsTab);
+            if (searchField != null) searchField.onValueChanged.AddListener(OnSearchChanged);
         }
 
         private void OnDisable()
@@ -110,6 +150,12 @@ namespace ProjectMuseum.Builder
             BuilderActions.OnExhibitClicked -= Open;
             BuilderActions.OnMuseumDataReloaded -= OnDataReloaded;
             if (closeButton != null) closeButton.onClick.RemoveListener(Close);
+            if (moveButton != null) moveButton.onClick.RemoveListener(MoveExhibit);
+            if (deleteButton != null) deleteButton.onClick.RemoveListener(DeleteExhibit);
+            if (glassToggleButton != null) glassToggleButton.onClick.RemoveListener(ToggleGlass);
+            if (tabAllButton != null) tabAllButton.onClick.RemoveListener(ShowAllTab);
+            if (tabFitsButton != null) tabFitsButton.onClick.RemoveListener(ShowFitsTab);
+            if (searchField != null) searchField.onValueChanged.RemoveListener(OnSearchChanged);
         }
 
         private void OnDataReloaded()
@@ -134,6 +180,8 @@ namespace ProjectMuseum.Builder
             _currentExhibitId = exhibitId;
             panelRoot.SetActive(true);
             BuildGrid(exhibitId);
+            RefreshHeader();
+            RefreshTabs();
             RefreshAll();
         }
 
@@ -178,6 +226,7 @@ namespace ProjectMuseum.Builder
             {
                 slotGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
                 slotGrid.constraintCount = _cols;
+                FitCells();
             }
 
             // Rows top→bottom, cols left→right — matches GridLayoutGroup fill order.
@@ -217,7 +266,7 @@ namespace ProjectMuseum.Builder
             foreach (OwnedArtifactData owned in _model.GetUnplacedArtifacts())
             {
                 MuseumArtifactDatabase.Entry entry = _artifacts.GetById(owned.RawArtifactId);
-                if (entry == null) continue;
+                if (entry == null || !PassesFilter(entry)) continue;
                 ArtifactCard card = Instantiate(cardPrefab, storageContent);
                 card.Setup(entry, owned.InstanceId, this);
             }
@@ -277,9 +326,30 @@ namespace ProjectMuseum.Builder
         /// group (same centred look as the drag ghost, minus the backdrop). Positioned
         /// on <see cref="_artifactOverlay"/> from the grid's own cell/spacing/padding.
         /// </summary>
+        /// <summary>
+        /// Make the overlay cover exactly the block of cells, placed the way the GridLayoutGroup
+        /// places that block (its Child Alignment). A smaller exhibit's grid is centred in the
+        /// area rather than filling it, so the overlay can't simply stretch over the content.
+        /// </summary>
+        private void FitOverlayToCells()
+        {
+            Vector2 cs = slotGrid.cellSize;
+            Vector2 sp = slotGrid.spacing;
+            RectOffset pad = slotGrid.padding;
+            float blockW = pad.horizontal + _cols * cs.x + (_cols - 1) * sp.x;
+            float blockH = pad.vertical + _rows * cs.y + (_rows - 1) * sp.y;
+
+            int align = (int)slotGrid.childAlignment;     // 0..8: Upper/Middle/Lower × Left/Center/Right
+            var anchor = new Vector2((align % 3) * 0.5f, 1f - (align / 3) * 0.5f);
+            _artifactOverlay.anchorMin = _artifactOverlay.anchorMax = _artifactOverlay.pivot = anchor;
+            _artifactOverlay.anchoredPosition = Vector2.zero;
+            _artifactOverlay.sizeDelta = new Vector2(blockW, blockH);
+        }
+
         private void BuildArtifactVisual(int aCol, int aRow, int w, int h, Sprite icon)
         {
             if (_artifactOverlay == null || slotGrid == null) return;
+            FitOverlayToCells();
 
             Vector2 cs = slotGrid.cellSize;
             Vector2 sp = slotGrid.spacing;
@@ -308,6 +378,113 @@ namespace ProjectMuseum.Builder
             img.sprite = icon;
             img.raycastTarget = false; // clicks/drags pass through to the cells beneath
             img.preserveAspect = true;
+        }
+
+        // ── Header, actions, filters ────────────────────────────────────
+
+        private void RefreshHeader()
+        {
+            PlacedObjectData placed = FindPlaced(_currentExhibitId);
+            if (exhibitNameLabel != null)
+                exhibitNameLabel.text = placed != null ? Pretty(placed.VariationName) : "";
+            RefreshGlassSwitch();
+        }
+
+        /// <summary>"DarkExhibit2x2" → "Dark Exhibit 2x2", "plant_fern_1" → "Plant Fern 1".</summary>
+        private static string Pretty(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "";
+            var sb = new System.Text.StringBuilder(name.Length + 8);
+            for (int i = 0; i < name.Length; i++)
+            {
+                char c = name[i] == '_' ? ' ' : name[i];
+                bool split = i > 0 && char.IsUpper(c) && char.IsLower(name[i - 1]);
+                if (split) sb.Append(' ');
+                sb.Append(i == 0 || (sb.Length > 0 && sb[sb.Length - 1] == ' ') ? char.ToUpperInvariant(c) : c);
+            }
+            return sb.ToString();
+        }
+
+        private void RefreshGlassSwitch()
+        {
+            if (glassSwitchImage == null) return;
+            bool on = _model.GetExhibitData(_currentExhibitId)?.GlassOn ?? true;
+            Sprite s = on ? glassOnSprite : glassOffSprite;
+            if (s != null) glassSwitchImage.sprite = s;
+        }
+
+        private void ToggleGlass()
+        {
+            if (string.IsNullOrEmpty(_currentExhibitId)) return;
+            bool on = _model.GetExhibitData(_currentExhibitId)?.GlassOn ?? true;
+            _model.SetExhibitGlass(_currentExhibitId, !on);
+            RefreshGlassSwitch();
+        }
+
+        private void MoveExhibit()
+        {
+            string id = _currentExhibitId;
+            if (string.IsNullOrEmpty(id)) return;
+            Close();
+            BuilderActions.OnRequestMoveObject?.Invoke(id); // placement system takes over
+        }
+
+        private void DeleteExhibit()
+        {
+            string id = _currentExhibitId;
+            if (string.IsNullOrEmpty(id)) return;
+            Close();
+            // RemoveObject drops the exhibit's slot data, so its artifacts are back in storage.
+            if (_model.RemoveObject(id))
+                ProjectMuseum.Narrative.MuseumActions.OnNeedOfWarning?.Invoke("Exhibit removed. Its artifacts are back in storage.");
+        }
+
+        private void ShowAllTab() { _onlyFitting = false; RefreshTabs(); RefreshStorage(); }
+        private void ShowFitsTab() { _onlyFitting = true; RefreshTabs(); RefreshStorage(); }
+
+        private void RefreshTabs()
+        {
+            Tint(tabAllButton, !_onlyFitting);
+            Tint(tabFitsButton, _onlyFitting);
+        }
+
+        private void Tint(Button b, bool active)
+        {
+            if (b == null || b.targetGraphic == null) return;
+            b.targetGraphic.color = active ? tabActiveColor : tabInactiveColor;
+        }
+
+        private void OnSearchChanged(string text)
+        {
+            _search = (text ?? "").Trim();
+            if (panelRoot.activeSelf) RefreshStorage();
+        }
+
+        private bool PassesFilter(MuseumArtifactDatabase.Entry entry)
+        {
+            if (_onlyFitting)
+            {
+                (int w, int h) = SizeToFootprint(entry.Functional?.ObjectSize);
+                if (w > _cols || h > _rows) return false;
+            }
+            if (_search.Length == 0) return true;
+            if (entry.Name != null && entry.Name.IndexOf(_search, System.StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            if (entry.Tags != null)
+                foreach (string t in entry.Tags)
+                    if (t != null && t.IndexOf(_search, System.StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            return false;
+        }
+
+        /// <summary>Cells fill <see cref="gridArea"/> at the current column/row count.</summary>
+        private void FitCells()
+        {
+            if (!fitCellsToArea || gridArea == null || slotGrid == null) return;
+            Canvas.ForceUpdateCanvases();
+            Rect r = gridArea.rect;
+            Vector2 sp = slotGrid.spacing;
+            float w = (r.width - slotGrid.padding.horizontal - sp.x * (_cols - 1)) / _cols;
+            float h = (r.height - slotGrid.padding.vertical - sp.y * (_rows - 1)) / _rows;
+            if (w > 0f && h > 0f) slotGrid.cellSize = new Vector2(Mathf.Floor(w), Mathf.Floor(h));
         }
 
         // ── Footprint / validity ────────────────────────────────────────

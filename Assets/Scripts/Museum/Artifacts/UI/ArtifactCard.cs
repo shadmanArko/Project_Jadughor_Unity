@@ -18,6 +18,8 @@ namespace ProjectMuseum.Builder
     {
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text nameLabel;
+        [Tooltip("Optional: the artifact's size (Tiny/Small/…) — the dark pill under the tags.")]
+        [SerializeField] private TMP_Text detailLabel;
 
         [Header("Tags (assign EITHER a chip prefab + container, OR a single label)")]
         [Tooltip("Container the chips are parented under — give it a FlowLayoutGroup so " +
@@ -47,6 +49,7 @@ namespace ProjectMuseum.Builder
                 icon.preserveAspect = true;
             }
             if (nameLabel != null) nameLabel.text = entry.Name;
+            if (detailLabel != null) detailLabel.text = entry.Functional?.ObjectSize ?? "";
             SetupTags(entry.Tags);
         }
 

@@ -53,6 +53,12 @@ namespace ProjectMuseum.Builder
         /// <summary>An object was removed from the museum data.</summary>
         public static Action<PlacedObjectData> OnObjectRemoved;
 
+        /// <summary>Ask the placement system to pick up a placed object and move it (exhibit editor ▸ Move).</summary>
+        public static Action<string> OnRequestMoveObject;
+
+        /// <summary>A placed object changed anchor/rotation (MuseumDataModel.MoveObject). Same Id, same exhibit data.</summary>
+        public static Action<PlacedObjectData> OnObjectMoved;
+
         // ── World changes the data model listens to ─────────────────────
 
         /// <summary>A floor tile was painted at a cell (cell, tile asset name).</summary>
