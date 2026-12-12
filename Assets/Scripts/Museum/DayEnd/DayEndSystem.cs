@@ -83,6 +83,12 @@ namespace ProjectMuseum.DayEnd
 
         public bool IsSleeping => _sleeping;
 
+        /// <summary>Close the "save and end the day?" prompt if it's open (e.g. a dialogue starts).</summary>
+        public void HidePopup()
+        {
+            if (_confirm != null) _confirm.SetActive(false);
+        }
+
         private void OnEnable()
         {
             MuseumActions.OnTimeUpdated += OnTimeUpdated;

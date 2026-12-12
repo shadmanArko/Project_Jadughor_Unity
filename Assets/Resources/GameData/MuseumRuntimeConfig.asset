@@ -18,9 +18,9 @@ MonoBehaviour:
   - {fileID: -89629684620649034, guid: 262227e35593de74eaab94c9dc2cbe8b, type: 3}
   - {fileID: 4276531087112170961, guid: 262227e35593de74eaab94c9dc2cbe8b, type: 3}
   gateClosedSprites:
-  - {fileID: -879995407564644031, guid: bda449a041c2939459bea338e8b7aa42, type: 3}
-  - {fileID: -3635766940836067051, guid: bda449a041c2939459bea338e8b7aa42, type: 3}
-  - {fileID: 4517286696755739553, guid: bda449a041c2939459bea338e8b7aa42, type: 3}
+  - {fileID: 995452399198161014, guid: 89538b66bd505814f8c051d48354f871, type: 3}
+  - {fileID: -292133787167296352, guid: 89538b66bd505814f8c051d48354f871, type: 3}
+  - {fileID: -4647236646126117122, guid: 89538b66bd505814f8c051d48354f871, type: 3}
   janitorAnimator: {fileID: 9100000, guid: 1af6646c01b9468fac1ace7164b29358, type: 2}
   janitorObjectName: Janitor
   interactPromptSprite: {fileID: -173530099807541425, guid: 1f7e28dde73890f4b99b67e5f1992e63, type: 3}
@@ -28,4 +28,12 @@ MonoBehaviour:
   buddyPrefab: {fileID: 1067466603117274408, guid: 8d5f7bc7f4b7b054cb70a87993a5489b, type: 3}
   emilyPrefab: {fileID: 4859338974195169997, guid: c37262f03a8b78044a0f9844732d4768, type: 3}
   storyPlayerPrefab: {fileID: 7473614104562503653, guid: cf6ecb6eec5fcac4b98b61b43bece5dc, type: 3}
+  uiFont: {fileID: 11400000, guid: 55822a31cd9abbb4b91330223b6f45c9, type: 2}
+  pauseButtonSprite: {fileID: 21300000, guid: be83bf0420a70404bbb293fe4191e002, type: 3}
+  pausePanelSprite: {fileID: 21300000, guid: bd3dc779aeb651847b5c6cfd9d866dff, type: 3}
+  menuButtonSprite: {fileID: 2530564911472380330, guid: 916d702202f50db468d3e2f5345fd80a, type: 3}
+  moneyBarObjectName: Money Bar
+  guestBarObjectName: Guest Bar
+  moneyIconSprite: {fileID: 0}
+  guestIconSprite: {fileID: 0}
   trashSprites: []

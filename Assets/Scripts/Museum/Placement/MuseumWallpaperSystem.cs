@@ -95,6 +95,7 @@ namespace ProjectMuseum.Builder
             BuilderActions.OnMuseumDataReloaded += OnDataReloaded;
             BuilderActions.OnMuseumWallBuilt += OnWallBuilt;
             BuilderActions.OnMuseumWallRemoved += OnWallRemoved;
+            BuilderActions.OnRequestCancelPlacement += OnCancelRequested;
         }
 
         private void OnDisable()
@@ -104,6 +105,7 @@ namespace ProjectMuseum.Builder
             BuilderActions.OnMuseumDataReloaded -= OnDataReloaded;
             BuilderActions.OnMuseumWallBuilt -= OnWallBuilt;
             BuilderActions.OnMuseumWallRemoved -= OnWallRemoved;
+            BuilderActions.OnRequestCancelPlacement -= OnCancelRequested;
             CancelMode();
         }
 
@@ -223,6 +225,13 @@ namespace ProjectMuseum.Builder
             _pendingInfo = info;
             _modeActive = true;
             BuilderActions.OnPlacementStarted?.Invoke(BuilderCardType.Wallpaper, cardName);
+        }
+
+        private void OnCancelRequested()
+        {
+            if (!_modeActive) return;
+            CancelMode();
+            BuilderActions.OnPlacementCancelled?.Invoke();
         }
 
         private void CancelMode()

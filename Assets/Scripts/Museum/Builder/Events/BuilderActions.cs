@@ -56,6 +56,9 @@ namespace ProjectMuseum.Builder
         /// <summary>Ask the placement system to pick up a placed object and move it (exhibit editor ▸ Move).</summary>
         public static Action<string> OnRequestMoveObject;
 
+        /// <summary>Ask every placement mode (objects, floor tiles, wallpaper) to stop, e.g. when a dialogue starts.</summary>
+        public static Action OnRequestCancelPlacement;
+
         /// <summary>A placed object changed anchor/rotation (MuseumDataModel.MoveObject). Same Id, same exhibit data.</summary>
         public static Action<PlacedObjectData> OnObjectMoved;
 

@@ -944,6 +944,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectMuseum.Builder.ExhibitObjectView
   renderers: []
   primaryRenderer: {fileID: 422221998604979655}
+  useNativePixelSize: 1
+  nativePixelsPerUnit: 32
   artifactSortOffset: 1
   glassSortOffset: 2
   glassRenderers: []

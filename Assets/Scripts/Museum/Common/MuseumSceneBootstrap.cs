@@ -54,6 +54,9 @@ namespace ProjectMuseum
             Ensure<StaffManager>(host);
             Ensure<TrashSystem>(host);
             Ensure<StoryCastDirector>(host);
+            Ensure<DialogueUiCloser>(host);
+            Ensure<PauseMenu>(host);
+            Ensure<MuseumInfoHud>(host);
             EnsureJanitor();
 
             if (context != null) context.Container.InjectGameObject(host);

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -39,6 +40,23 @@ namespace ProjectMuseum
         public GameObject buddyPrefab;
         public GameObject emilyPrefab;
         public GameObject storyPlayerPrefab;
+
+        [Header("HUD")]
+        [Tooltip("Font for runtime-built museum UI (pause menu, money/guest bars). The museum UI font.")]
+        public TMP_FontAsset uiFont;
+        [Tooltip("Pause button (Godot Menu_Icon).")]
+        public Sprite pauseButtonSprite;
+        [Tooltip("Pause menu panel (Godot Untitled_7).")]
+        public Sprite pausePanelSprite;
+        [Tooltip("Pause menu buttons (Godot Museum Ui/button).")]
+        public Sprite menuButtonSprite;
+        [Tooltip("Bottom-bar objects the money / guest count are written into.")]
+        public string moneyBarObjectName = "Money Bar";
+        public string guestBarObjectName = "Guest Bar";
+        [Tooltip("Optional coin icon left of the money (Godot money_icon — not in the project yet).")]
+        public Sprite moneyIconSprite;
+        [Tooltip("Optional guest icon left of the count (Godot guest_icon — not in the project yet).")]
+        public Sprite guestIconSprite;
 
         [Header("Trash")]
         [Tooltip("Your trash sprites. Used by a runtime-added TrashSystem. Empty = trash is invisible.")]

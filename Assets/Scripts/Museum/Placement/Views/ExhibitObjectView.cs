@@ -33,6 +33,15 @@ namespace ProjectMuseum.Builder
         private int _widthInTiles = 1;
         private bool _subscribed;
 
+        protected override void Awake()
+        {
+            base.Awake();
+            // Slot renderers are layout markers, not art: hide them from the start so the
+            // placement ghost (which never gets SetupArtifacts) doesn't show every slot preview.
+            var layout = GetComponent<ExhibitSlotLayout>();
+            if (layout != null) layout.SetAllSlotsVisible(false);
+        }
+
         public override void Interact()
         {
             if (!IsPlaced || string.IsNullOrEmpty(Id)) return;

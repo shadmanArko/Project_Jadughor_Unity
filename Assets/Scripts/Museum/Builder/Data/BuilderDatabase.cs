@@ -15,10 +15,10 @@ namespace ProjectMuseum.Builder
     [CreateAssetMenu(fileName = "BuilderDatabase", menuName = "Project Museum/Builder Database")]
     public class BuilderDatabase : ScriptableObject
     {
-        [System.Serializable] public class ExhibitEntry { public ExhibitVariation Data; public Texture2D Icon; }
-        [System.Serializable] public class DecorationShopEntry { public DecorationShopVariation Data; public Texture2D Icon; }
-        [System.Serializable] public class DecorationOtherEntry { public DecorationOtherVariation Data; public Texture2D Icon; }
-        [System.Serializable] public class SanitationEntry { public SanitationVariation Data; public Texture2D Icon; }
+        [System.Serializable] public class ExhibitEntry { public ExhibitVariation Data; public Texture2D Icon; public Sprite[] Frames; }
+        [System.Serializable] public class DecorationShopEntry { public DecorationShopVariation Data; public Texture2D Icon; public Sprite[] Frames; }
+        [System.Serializable] public class DecorationOtherEntry { public DecorationOtherVariation Data; public Texture2D Icon; public Sprite[] Frames; }
+        [System.Serializable] public class SanitationEntry { public SanitationVariation Data; public Texture2D Icon; public Sprite[] Frames; }
         [System.Serializable] public class WallpaperEntry { public WallpaperVariation Data; public Texture2D Icon; }
 
         [SerializeField] private List<ExhibitEntry> exhibits = new();
@@ -40,28 +40,28 @@ namespace ProjectMuseum.Builder
                     foreach (var e in exhibits)
                         if (e?.Data != null)
                             cards.Add(new BuilderCardData(type, e.Data.VariationName,
-                                Money(e.Data.Price), Icon(e.Icon, e.Data.NumberOfFrames)));
+                                Money(e.Data.Price), Icon(e.Icon, e.Data.NumberOfFrames, e.Frames)));
                     break;
 
                 case BuilderCardType.DecorationShop:
                     foreach (var e in decorationShops)
                         if (e?.Data != null)
                             cards.Add(new BuilderCardData(type, e.Data.VariationName,
-                                Money(e.Data.PlacementCost), Icon(e.Icon, e.Data.NumberOfFrames)));
+                                Money(e.Data.PlacementCost), Icon(e.Icon, e.Data.NumberOfFrames, e.Frames)));
                     break;
 
                 case BuilderCardType.DecorationOther:
                     foreach (var e in decorationOthers)
                         if (e?.Data != null)
                             cards.Add(new BuilderCardData(type, e.Data.VariationName,
-                                Money(e.Data.PlacementCost), Icon(e.Icon, e.Data.NumberOfFrames)));
+                                Money(e.Data.PlacementCost), Icon(e.Icon, e.Data.NumberOfFrames, e.Frames)));
                     break;
 
                 case BuilderCardType.Sanitation:
                     foreach (var e in sanitations)
                         if (e?.Data != null)
                             cards.Add(new BuilderCardData(type, e.Data.SanitationId,
-                                Money(e.Data.PlacementCost), Icon(e.Icon, e.Data.NumberOfFrames)));
+                                Money(e.Data.PlacementCost), Icon(e.Icon, e.Data.NumberOfFrames, e.Frames)));
                     break;
 
                 case BuilderCardType.Wallpaper:
@@ -75,6 +75,12 @@ namespace ProjectMuseum.Builder
         }
 
         private static Sprite Icon(Texture2D tex, int frames) => BuilderSpriteUtil.FirstFrameSprite(tex, frames);
+
+        /// <summary>Card icon: the first imported slice when the sheet is sliced, else an equal-width cut.</summary>
+        private static Sprite Icon(Texture2D tex, int frames, Sprite[] slices) =>
+            slices != null && slices.Length == Mathf.Max(1, frames) && slices[0] != null
+                ? slices[0]
+                : BuilderSpriteUtil.FirstFrameSprite(tex, frames);
         private static string Money(float price) => $"${price:0.##}";
 
         // ── Placement info ──────────────────────────────────────────────
@@ -84,6 +90,8 @@ namespace ProjectMuseum.Builder
         {
             public Texture2D Texture;
             public int NumberOfFrames;
+            /// <summary>The sheet's imported slices (one per frame) when it has them, else null.</summary>
+            public Sprite[] Frames;
             public int WidthInTiles;
             public int LengthInTiles;
             public float Cost;
@@ -121,6 +129,7 @@ namespace ProjectMuseum.Builder
                             info = new PlacementInfo
                             {
                                 Texture = e.Icon,
+                                Frames = e.Frames,
                                 NumberOfFrames = e.Data.NumberOfFrames,
                                 WidthInTiles = w,
                                 LengthInTiles = l,
@@ -137,6 +146,7 @@ namespace ProjectMuseum.Builder
                             info = new PlacementInfo
                             {
                                 Texture = e.Icon,
+                                Frames = e.Frames,
                                 NumberOfFrames = e.Data.NumberOfFrames,
                                 WidthInTiles = Mathf.Max(1, e.Data.WidthInTiles),
                                 LengthInTiles = Mathf.Max(1, e.Data.LengthInTiles),
@@ -155,6 +165,7 @@ namespace ProjectMuseum.Builder
                             info = new PlacementInfo
                             {
                                 Texture = e.Icon,
+                                Frames = e.Frames,
                                 NumberOfFrames = e.Data.NumberOfFrames,
                                 WidthInTiles = w,
                                 LengthInTiles = l,
@@ -171,6 +182,7 @@ namespace ProjectMuseum.Builder
                             info = new PlacementInfo
                             {
                                 Texture = e.Icon,
+                                Frames = e.Frames,
                                 NumberOfFrames = e.Data.NumberOfFrames,
                                 WidthInTiles = Mathf.Max(1, e.Data.WidthInTiles),
                                 LengthInTiles = Mathf.Max(1, e.Data.LengthInTiles),

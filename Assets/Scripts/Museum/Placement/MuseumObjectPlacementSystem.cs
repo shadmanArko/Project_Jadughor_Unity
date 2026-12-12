@@ -106,6 +106,7 @@ namespace ProjectMuseum.Builder
         {
             BuilderActions.OnClickBuilderCard += OnClickBuilderCard;
             BuilderActions.OnRequestMoveObject += BeginMove;
+            BuilderActions.OnRequestCancelPlacement += OnCancelRequested;
             BuilderActions.OnObjectRemoved += OnObjectRemoved;
             BuilderActions.OnMuseumDataReloaded += OnDataReloaded;
         }
@@ -114,6 +115,7 @@ namespace ProjectMuseum.Builder
         {
             BuilderActions.OnClickBuilderCard -= OnClickBuilderCard;
             BuilderActions.OnRequestMoveObject -= BeginMove;
+            BuilderActions.OnRequestCancelPlacement -= OnCancelRequested;
             BuilderActions.OnObjectRemoved -= OnObjectRemoved;
             BuilderActions.OnMuseumDataReloaded -= OnDataReloaded;
             CancelPlacement();
@@ -233,9 +235,8 @@ namespace ProjectMuseum.Builder
         /// <summary>Re-crop the ghost's sprite to the current pending rotation frame.</summary>
         private void RefreshGhostSprite()
         {
-            _ghostView.ApplyVariationSprite(BuilderSpriteUtil.FrameSprite(
-                _pendingInfo.Texture, _pendingInfo.NumberOfFrames, _pendingRotationFrame,
-                BuilderSpriteUtil.BottomCenterPivot));
+            _ghostView.ApplyVariationSprite(BuilderSpriteUtil.PlacementFrame(
+                _pendingInfo.Texture, _pendingInfo.Frames, _pendingInfo.NumberOfFrames, _pendingRotationFrame));
         }
 
         /// <summary>
@@ -386,6 +387,13 @@ namespace ProjectMuseum.Builder
                 if (p.Id == id) { SpawnVisual(p); break; }
         }
 
+        private void OnCancelRequested()
+        {
+            if (!_isPlacing) return;
+            CancelPlacement();
+            BuilderActions.OnPlacementCancelled?.Invoke();
+        }
+
         private void CancelPlacement()
         {
             if (_movingId != null)
@@ -437,8 +445,8 @@ namespace ProjectMuseum.Builder
 
             var view = go.GetComponent<PlaceableObjectView>();
             if (view == null) view = go.AddComponent<PlaceableObjectView>();
-            view.ApplyVariationSprite(BuilderSpriteUtil.FrameSprite(
-                info.Texture, info.NumberOfFrames, placed.RotationFrame, BuilderSpriteUtil.BottomCenterPivot));
+            view.ApplyVariationSprite(BuilderSpriteUtil.PlacementFrame(
+                info.Texture, info.Frames, info.NumberOfFrames, placed.RotationFrame));
             view.Initialize(placed);
 
             // Exhibits display their assigned artifacts on their pre-placed slot renderers.

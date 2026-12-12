@@ -63,11 +63,13 @@ public class MuseumTilePlacementManager : MonoBehaviour
     void OnEnable()
     {
         BuilderActions.OnClickBuilderCard += OnBuilderCardClicked;
+        BuilderActions.OnRequestCancelPlacement += DeactivatePlacement;
     }
 
     void OnDisable()
     {
         BuilderActions.OnClickBuilderCard -= OnBuilderCardClicked;
+        BuilderActions.OnRequestCancelPlacement -= DeactivatePlacement;
         DeactivatePlacement();
     }
 

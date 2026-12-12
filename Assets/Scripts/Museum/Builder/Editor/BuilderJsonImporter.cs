@@ -34,29 +34,37 @@ namespace ProjectMuseum.Builder.EditorTools
             // Exhibit
             var exList = new List<BuilderDatabase.ExhibitEntry>();
             foreach (var v in Read<ExhibitVariation>("exhibitVariations.json"))
-                exList.Add(new BuilderDatabase.ExhibitEntry
-                { Data = v, Icon = ResolveIcon("Exhibits", Pick(v.IconFile, v.VariationName)) });
+            {
+                var icon = ResolveIcon("Exhibits", Pick(v.IconFile, v.VariationName));
+                exList.Add(new BuilderDatabase.ExhibitEntry { Data = v, Icon = icon, Frames = Slices(icon, v.NumberOfFrames) });
+            }
             db.SetExhibits(exList); exhibits = exList.Count;
 
             // DecorationShop
             var shopList = new List<BuilderDatabase.DecorationShopEntry>();
             foreach (var v in Read<DecorationShopVariation>("decorationShopVariations.json"))
-                shopList.Add(new BuilderDatabase.DecorationShopEntry
-                { Data = v, Icon = ResolveIcon("DecorationShops", Pick(v.IconFile, v.VariationName)) });
+            {
+                var icon = ResolveIcon("DecorationShops", Pick(v.IconFile, v.VariationName));
+                shopList.Add(new BuilderDatabase.DecorationShopEntry { Data = v, Icon = icon, Frames = Slices(icon, v.NumberOfFrames) });
+            }
             db.SetDecorationShops(shopList); shops = shopList.Count;
 
             // DecorationOther
             var otherList = new List<BuilderDatabase.DecorationOtherEntry>();
             foreach (var v in Read<DecorationOtherVariation>("decorationOtherVariations.json"))
-                otherList.Add(new BuilderDatabase.DecorationOtherEntry
-                { Data = v, Icon = ResolveIcon("DecorationOthers", Pick(v.IconFile, v.VariationName), "Decorations") });
+            {
+                var icon = ResolveIcon("DecorationOthers", Pick(v.IconFile, v.VariationName), "Decorations");
+                otherList.Add(new BuilderDatabase.DecorationOtherEntry { Data = v, Icon = icon, Frames = Slices(icon, v.NumberOfFrames) });
+            }
             db.SetDecorationOthers(otherList); others = otherList.Count;
 
             // Sanitation (name field is SanitationId)
             var sanitList = new List<BuilderDatabase.SanitationEntry>();
             foreach (var v in Read<SanitationVariation>("sanitationVariations.json"))
-                sanitList.Add(new BuilderDatabase.SanitationEntry
-                { Data = v, Icon = ResolveIcon("Sanitations", Pick(v.IconFile, v.SanitationId)) });
+            {
+                var icon = ResolveIcon("Sanitations", Pick(v.IconFile, v.SanitationId));
+                sanitList.Add(new BuilderDatabase.SanitationEntry { Data = v, Icon = icon, Frames = Slices(icon, v.NumberOfFrames) });
+            }
             db.SetSanitations(sanitList); sanit = sanitList.Count;
 
             // Wallpaper
@@ -86,6 +94,30 @@ namespace ProjectMuseum.Builder.EditorTools
                 return System.Array.Empty<T>();
             }
             return JsonHelper.FromJsonArray<T>(File.ReadAllText(path));
+        }
+
+        /// <summary>
+        /// The sheet's imported sprite slices in frame order (name_0, name_1, …) — the exact art
+        /// rects the sheet was sliced with. Null unless there's exactly one slice per frame, so
+        /// placement falls back to cutting equal-width frames.
+        /// </summary>
+        private static Sprite[] Slices(Texture2D sheet, int numberOfFrames)
+        {
+            if (sheet == null) return null;
+            var path = AssetDatabase.GetAssetPath(sheet);
+            var sprites = new List<Sprite>();
+            foreach (var asset in AssetDatabase.LoadAllAssetRepresentationsAtPath(path))
+                if (asset is Sprite sp) sprites.Add(sp);
+            int frames = Mathf.Max(1, numberOfFrames);
+            if (sprites.Count != frames) return null;
+            sprites.Sort((a, b) => SliceIndex(a.name).CompareTo(SliceIndex(b.name)));
+            return sprites.ToArray();
+        }
+
+        private static int SliceIndex(string spriteName)
+        {
+            int u = spriteName.LastIndexOf('_');
+            return u >= 0 && int.TryParse(spriteName.Substring(u + 1), out int i) ? i : 0;
         }
 
         private static string Pick(string iconFile, string name) =>
